@@ -1,0 +1,19 @@
+POST http://127.0.0.1:8000/user/signup
+Content-Type: application/json
+
+{ "username": "adam", "password": "Pass1234!", "email": "adam@mail.com" }
+
+###
+
+POST http://127.0.0.1:8000/user/login
+Content-Type: application/json
+
+{ "username": "adam", "password": "Pass1234!" }
+
+###
+
+GET http://127.0.0.1:8000/user/test_token
+Content-Type: application/json Authorization: token xxx
+Authorization: Token 57cd709a48a707d7716918a160d084c61d63e583
+
+{}
