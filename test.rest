@@ -17,3 +17,19 @@ Content-Type: application/json Authorization: token xxx
 Authorization: Token 57cd709a48a707d7716918a160d084c61d63e583
 
 {}
+
+###
+
+GET http://127.0.0.1:8000/api-keys/testnet
+Content-Type: application/json Authorization: token xxx
+Authorization: Token 57cd709a48a707d7716918a160d084c61d63e583
+
+{}
+
+###
+
+POST http://127.0.0.1:8000/api-keys/testnet/
+Content-Type: application/json
+Authorization: Token 57cd709a48a707d7716918a160d084c61d63e583
+
+{ "apiKey": "test", "secretKey": "test"}
