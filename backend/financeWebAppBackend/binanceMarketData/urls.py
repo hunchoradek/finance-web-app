@@ -1,0 +1,13 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.get_account_data),
+    path('testnet/', views.get_testnet_account_data),
+    path('asset-ballance/', views.asset_balance),
+    path('testnet/asset-ballance/', views.testnet_asset_balance),
+    path('current-price/', views.get_symbol_price),
+    path('testnet/current-price/', views.get_testnet_symbol_price),
+    path('all-prices/', views.get_all_prices),
+    path('testnet/all-prices/', views.get_all_testnet_prices),
+]
