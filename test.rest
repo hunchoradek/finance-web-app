@@ -3,14 +3,14 @@ Content-Type: application/json
 
 { "username": "adam", "password": "Pass1234!", "email": "adam@mail.com" }
 
-###
+### Signup
 
 POST http://127.0.0.1:8000/user/login
 Content-Type: application/json
 
 { "username": "adam", "password": "Pass1234!" }
 
-###
+### Login
 
 GET http://127.0.0.1:8000/user/test_token
 Content-Type: application/json Authorization: token xxx
@@ -18,7 +18,7 @@ Authorization: Token 57cd709a48a707d7716918a160d084c61d63e583
 
 {}
 
-###
+### Token test
 
 GET http://127.0.0.1:8000/api-keys/testnet
 Content-Type: application/json Authorization: token xxx
@@ -26,10 +26,92 @@ Authorization: Token 57cd709a48a707d7716918a160d084c61d63e583
 
 {}
 
-###
+### Get keys for testnet
 
 POST http://127.0.0.1:8000/api-keys/testnet/
 Content-Type: application/json
 Authorization: Token 57cd709a48a707d7716918a160d084c61d63e583
 
-{ "apiKey": "test", "secretKey": "test"}
+{ "apiKey": "test8383", "secretKey": "testjbaefgro"}
+
+### Changes keys for testnet
+
+GET http://127.0.0.1:8000/binance-market-data/testnet/
+Content-Type: application/json
+Authorization: Token 2b2027d1b236ce81667c4867fbfd3e2a1618e02c
+
+{}
+
+### Get account data for testnet
+
+GET http://127.0.0.1:8000/binance-market-data/testnet/asset-ballance/
+Content-Type: application/json
+Authorization: Token 2b2027d1b236ce81667c4867fbfd3e2a1618e02c
+
+{}
+
+### Get asset ballance for testnet
+
+GET http://127.0.0.1:8000/binance-market-data/testnet/asset-ballance/?asset=BTC
+Content-Type: application/json
+Authorization: Token 2b2027d1b236ce81667c4867fbfd3e2a1618e02c
+
+{}
+
+### Get asset balance for one asset
+
+GET http://127.0.0.1:8000/binance-market-data/testnet/current-price/?symbol=BTCUSDT
+Content-Type: application/json
+Authorization: Token 2b2027d1b236ce81667c4867fbfd3e2a1618e02c
+
+{}
+
+### Get current price for one symbol
+
+GET http://127.0.0.1:8000/binance-market-data/testnet/all-prices/
+Content-Type: application/json
+Authorization: Token 2b2027d1b236ce81667c4867fbfd3e2a1618e02c
+
+{}
+
+### Get current prices for all symbols
+
+GET http://127.0.0.1:8000/binance-order/testnet/active-orders/?symbol=BTCUSDT
+Content-Type: application/json
+Authorization: Token 2b2027d1b236ce81667c4867fbfd3e2a1618e02c
+
+{}
+
+### Get active orders
+
+GET http://127.0.0.1:8000/binance-order/testnet/all-orders/?symbol=BTCUSDT
+Content-Type: application/json
+Authorization: Token 2b2027d1b236ce81667c4867fbfd3e2a1618e02c
+
+{}
+
+### Get all orders
+
+DELETE http://127.0.0.1:8000/binance-order/testnet/cancel-order/?order_id=4071363
+Content-Type: application/json
+Authorization: Token 2b2027d1b236ce81667c4867fbfd3e2a1618e02c
+
+{}
+
+### Cancel order
+
+POST http://127.0.0.1:8000/binance-order/testnet/market/
+Content-Type: application/json
+Authorization: Token 2b2027d1b236ce81667c4867fbfd3e2a1618e02c
+
+{ "symbol": "BTCUSDT", "side": "BUY", "quantity": 0.001 }
+
+### Market order
+
+POST http://127.0.0.1:8000/binance-order/testnet/limit/
+Content-Type: application/json
+Authorization: Token 2b2027d1b236ce81667c4867fbfd3e2a1618e02c
+
+{ "symbol": "BTCUSDT", "side": "BUY", "quantity": 0.001, "price": 90000 }
+
+### Limit order

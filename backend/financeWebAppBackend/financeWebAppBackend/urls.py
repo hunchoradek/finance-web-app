@@ -20,5 +20,7 @@ from django.urls import path, include
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('user/', include('user.urls')),
-    path('api-keys/', include('apiKeys.urls'))
+    path('api-keys/', include('apiKeys.urls')),
+    path('binance-market-data/', include('binanceMarketData.urls')),
+    path('binance-order/', include('binanceSpotOrder.urls')),
 ]

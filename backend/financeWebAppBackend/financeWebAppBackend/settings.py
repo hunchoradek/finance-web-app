@@ -41,6 +41,8 @@ INSTALLED_APPS = [
     'rest_framework.authtoken',
     'user',
     'apiKeys',
+    'binanceMarketData',
+    'binanceSpotOrder',
 ]
 
 MIDDLEWARE = [
