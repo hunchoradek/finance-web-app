@@ -10,4 +10,6 @@ urlpatterns = [
     path('testnet/current-price/', views.get_testnet_symbol_price),
     path('all-prices/', views.get_all_prices),
     path('testnet/all-prices/', views.get_all_testnet_prices),
+    path('klines/', views.get_klines, name='binance-klines'),
+    path('testnet/klines/', views.get_testnet_klines, name='testnet-klines'),
 ]

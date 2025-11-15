@@ -55,6 +55,25 @@ def get_all_prices(request, *args, **kwargs):
     client = Client(api_key = api_key, api_secret = secret_key, tld = "com")
     return Response(client.get_all_tickers())
 
+# Historical candlestick data (Klines)
+@api_view(['GET'])
+@authentication_classes([SessionAuthentication, TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def get_klines(request, *args, **kwargs):
+    api_key = get_object_or_404(BinanceApiKeys, user = request.user).apiKey
+    secret_key = get_object_or_404(BinanceApiKeys, user = request.user).secretKey
+    client = Client(api_key = api_key, api_secret = secret_key, tld = "com")
+    
+    symbol = request.query_params.get("symbol", "BTCUSDT")
+    interval = request.query_params.get("interval", "1h")  # 1m, 5m, 15m, 30m, 1h, 4h, 1d, 1w, 1M
+    limit = request.query_params.get("limit", 100)  # Default 100 candles
+    
+    try:
+        klines = client.get_klines(symbol=symbol, interval=interval, limit=int(limit))
+        return Response(klines)
+    except Exception as e:
+        return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
 
 # For Testnet
 
@@ -97,3 +116,22 @@ def get_all_testnet_prices(request, *args, **kwargs):
     secret_key = get_object_or_404(BinanceTestnetKeys, user = request.user).secretKey
     client = Client(api_key = api_key, api_secret = secret_key, tld = "com", testnet = True)
     return Response(client.get_all_tickers())
+
+# Historical candlestick data (Klines) for Testnet
+@api_view(['GET'])
+@authentication_classes([SessionAuthentication, TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def get_testnet_klines(request, *args, **kwargs):
+    api_key = get_object_or_404(BinanceTestnetKeys, user = request.user).apiKey
+    secret_key = get_object_or_404(BinanceTestnetKeys, user = request.user).secretKey
+    client = Client(api_key = api_key, api_secret = secret_key, tld = "com", testnet = True)
+    
+    symbol = request.query_params.get("symbol", "BTCUSDT")
+    interval = request.query_params.get("interval", "1h")  # 1m, 5m, 15m, 30m, 1h, 4h, 1d, 1w, 1M
+    limit = request.query_params.get("limit", 100)  # Default 100 candles
+    
+    try:
+        klines = client.get_klines(symbol=symbol, interval=interval, limit=int(limit))
+        return Response(klines)
+    except Exception as e:
+        return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
