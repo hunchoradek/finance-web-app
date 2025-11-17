@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   ComposedChart,
   XAxis,
@@ -9,10 +10,24 @@ import {
   CartesianGrid,
   Bar,
 } from "recharts";
+import ShowChartIcon from "@mui/icons-material/ShowChart";
+import SearchIcon from "@mui/icons-material/Search";
+import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
+import SettingsIcon from "@mui/icons-material/Settings";
+import LogoutIcon from "@mui/icons-material/Logout";
 
 interface PriceData {
   symbol: string;
   price: string;
+}
+
+interface TickerData {
+  symbol: string;
+  priceChange: string;
+  priceChangePercent: string;
+  volume: string;
+  quoteVolume: string;
+  lastPrice: string;
 }
 
 interface CandleData {
@@ -34,13 +49,137 @@ const Market = () => {
   const [prices, setPrices] = useState<PriceData[]>([]);
   const [currentPrice, setCurrentPrice] = useState<string>("");
   const [chartData, setChartData] = useState<CandleData[]>([]);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [tickerData, setTickerData] = useState<TickerData[]>([]);
+  const [sortConfig, setSortConfig] = useState<{
+    key: "pair" | "price" | "change" | "volume";
+    direction: "asc" | "desc";
+  } | null>(null);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [selectedPairsForButtons, setSelectedPairsForButtons] = useState<
+    string[]
+  >(["BTCUSDT", "ETHEUR", "BNBUSDT", "ADAUSDT", "SOLUSDT", "XRPUSDT"]);
 
-  const popularPairs = [
+  const navigate = useNavigate();
+
+  const handleAccountSettings = () => {
+    setIsMenuOpen(false);
+    navigate("/settings");
+  };
+
+  const handleLogout = () => {
+    setIsMenuOpen(false);
+    localStorage.removeItem("authToken");
+    window.location.reload();
+  };
+
+  const allAvailablePairs = [
     { symbol: "BTCUSDT", label: "BTC/USD" },
     { symbol: "ETHEUR", label: "ETH/EUR" },
     { symbol: "BNBUSDT", label: "BNB/USD" },
     { symbol: "ADAUSDT", label: "ADA/USD" },
+    { symbol: "SOLUSDT", label: "SOL/USD" },
+    { symbol: "XRPUSDT", label: "XRP/USD" },
+    { symbol: "DOGEUSDT", label: "DOGE/USD" },
+    { symbol: "DOTUSDT", label: "DOT/USD" },
+    { symbol: "MATICUSDT", label: "MATIC/USD" },
+    { symbol: "AVAXUSDT", label: "AVAX/USD" },
   ];
+
+  const popularPairs = allAvailablePairs.filter((pair) =>
+    selectedPairsForButtons.includes(pair.symbol)
+  );
+
+  const togglePairSelection = (symbol: string) => {
+    setSelectedPairsForButtons((prev) => {
+      if (prev.includes(symbol)) {
+        // Don't allow removing if it's the last one
+        if (prev.length === 1) return prev;
+        return prev.filter((s) => s !== symbol);
+      } else {
+        // Don't allow more than 6
+        if (prev.length >= 6) return prev;
+        return [...prev, symbol];
+      }
+    });
+  };
+
+  const saveSettings = () => {
+    // Save to localStorage for persistence
+    localStorage.setItem(
+      "selectedPairs",
+      JSON.stringify(selectedPairsForButtons)
+    );
+    setShowSettingsModal(false);
+  };
+
+  const handleSort = (key: "pair" | "price" | "change" | "volume") => {
+    let direction: "asc" | "desc" = "desc";
+    if (
+      sortConfig &&
+      sortConfig.key === key &&
+      sortConfig.direction === "desc"
+    ) {
+      direction = "asc";
+    }
+    setSortConfig({ key, direction });
+  };
+
+  const getSortedPrices = () => {
+    if (!sortConfig) return prices.slice(0, 10);
+
+    const sorted = [...prices].sort((a, b) => {
+      const tickerA = tickerData.find((t) => t.symbol === a.symbol);
+      const tickerB = tickerData.find((t) => t.symbol === b.symbol);
+
+      let compareA: number | string = 0;
+      let compareB: number | string = 0;
+
+      switch (sortConfig.key) {
+        case "pair":
+          compareA = a.symbol;
+          compareB = b.symbol;
+          break;
+        case "price":
+          compareA = parseFloat(a.price);
+          compareB = parseFloat(b.price);
+          break;
+        case "change":
+          compareA = tickerA ? parseFloat(tickerA.priceChangePercent) : 0;
+          compareB = tickerB ? parseFloat(tickerB.priceChangePercent) : 0;
+          break;
+        case "volume":
+          compareA = tickerA ? parseFloat(tickerA.quoteVolume) : 0;
+          compareB = tickerB ? parseFloat(tickerB.quoteVolume) : 0;
+          break;
+      }
+
+      if (compareA < compareB) {
+        return sortConfig.direction === "asc" ? -1 : 1;
+      }
+      if (compareA > compareB) {
+        return sortConfig.direction === "asc" ? 1 : -1;
+      }
+      return 0;
+    });
+
+    return sorted.slice(0, 10);
+  };
+
+  // Load saved pairs on mount
+  useEffect(() => {
+    const saved = localStorage.getItem("selectedPairs");
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setSelectedPairsForButtons(parsed);
+        }
+      } catch (e) {
+        console.error("Error loading saved pairs:", e);
+      }
+    }
+  }, []);
 
   // Fetch all prices
   const fetchAllPrices = async () => {
@@ -65,6 +204,32 @@ const Market = () => {
       }
     } catch (error) {
       console.error("Error fetching prices:", error);
+    }
+  };
+
+  // Fetch 24hr ticker data (for volume and price change)
+  const fetch24hrTicker = async () => {
+    const token = localStorage.getItem("authToken");
+    if (!token) return;
+
+    try {
+      const endpoint =
+        selectedExchange === "Testnet"
+          ? "http://127.0.0.1:8000/binance-market-data/testnet/24hr-ticker/"
+          : "http://127.0.0.1:8000/binance-market-data/24hr-ticker/";
+
+      const response = await fetch(endpoint, {
+        headers: {
+          Authorization: `Token ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setTickerData(data);
+      }
+    } catch (error) {
+      console.error("Error fetching 24hr ticker:", error);
     }
   };
 
@@ -172,10 +337,12 @@ const Market = () => {
   useEffect(() => {
     fetchAllPrices();
     fetchCurrentPrice();
+    fetch24hrTicker();
 
     const interval = setInterval(() => {
       fetchCurrentPrice();
-    }, 10000); // Update every 10 seconds (less frequent)
+      fetch24hrTicker();
+    }, 10000); // Update every 10 seconds
 
     return () => clearInterval(interval);
   }, [selectedPair, selectedExchange]);
@@ -191,44 +358,91 @@ const Market = () => {
   };
 
   return (
-    <div className="px-8 py-6">
+    <div className="px-8">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-          <span className="text-2xl">📊</span> Market Data
+      <div className="flex items-center justify-between mb-8 px-8">
+        <h1 className="text-3xl font-light text-[#F1F5F9] flex items-center gap-3">
+          <ShowChartIcon sx={{ fontSize: 32 }} />
+          Market Data
         </h1>
+        <div className="flex items-center gap-4">
+          {/* Search button */}
+          <button className="w-12 h-12 bg-[#1E293B] rounded-xl flex items-center justify-center hover:bg-[#22C55E] transition-colors group">
+            <SearchIcon
+              sx={{ fontSize: 24 }}
+              className="text-[#F1F5F9] group-hover:text-white"
+            />
+          </button>
+          {/* Profile */}
+          <div className="flex items-center gap-3 bg-[#1E293B] px-4 py-2 rounded-xl">
+            <div className="w-10 h-10 bg-[#94A3B8] rounded-full"></div>
+            <span className="text-[#F1F5F9] font-light">Name Surname</span>
+            <div className="relative">
+              <button
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                className="text-[#94A3B8] hover:text-[#22C55E] transition-colors w-6 h-6 flex items-center justify-center"
+              >
+                <ArrowDropDownIcon sx={{ fontSize: 18 }} />
+              </button>
 
-        {/* Exchange Selector */}
-        <div className="flex items-center gap-2 bg-[#1a1f2e] px-4 py-2 rounded-lg">
-          <span className="text-gray-400 text-sm">Choose API</span>
-          <select
-            value={selectedExchange}
-            onChange={(e) => setSelectedExchange(e.target.value)}
-            className="bg-[#0f1419] text-white px-4 py-2 rounded-md border border-gray-700 focus:outline-none focus:border-green-500"
-          >
-            <option value="Binance">Binance</option>
-            <option value="Testnet">Testnet</option>
-          </select>
+              {/* Context Menu */}
+              {isMenuOpen && (
+                <div className="absolute right-0 top-full mt-2 w-56 bg-[#0F172A] rounded-xl shadow-lg overflow-hidden z-50">
+                  <button
+                    onClick={handleAccountSettings}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-[#F1F5F9] hover:bg-[#1E293B] hover:text-[#22C55E] transition-colors font-light"
+                  >
+                    <SettingsIcon sx={{ fontSize: 20 }} />
+                    Account Settings
+                  </button>
+                  <button
+                    onClick={handleLogout}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-[#F1F5F9] hover:bg-[#1E293B] hover:text-[#22C55E] transition-colors font-light"
+                  >
+                    <LogoutIcon sx={{ fontSize: 20 }} />
+                    Logout
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 
       {/* Chart Section */}
-      <div className="bg-[#1a1f2e] rounded-lg p-6 mb-6">
-        {/* Current Pair Display */}
-        <div className="mb-4">
-          <h2 className="text-2xl font-bold text-white">{selectedPair}</h2>
-          <p className="text-gray-400 text-sm mt-1">
-            Current Price:{" "}
-            <span className="text-green-400 font-semibold">
-              $
-              {currentPrice
-                ? parseFloat(currentPrice).toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })
-                : "---"}
-            </span>
-          </p>
+      <div className="bg-[#1E293B] rounded-2xl p-6 mb-6">
+        <div className="flex items-start justify-between mb-4">
+          {/* Current Pair Display */}
+          <div>
+            <h2 className="text-2xl font-normal text-[#F1F5F9]">
+              {selectedPair}
+            </h2>
+            <p className="text-[#94A3B8] text-sm mt-1 font-light">
+              Current Price:{" "}
+              <span className="text-[#22C55E] font-normal">
+                $
+                {currentPrice
+                  ? parseFloat(currentPrice).toLocaleString(undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })
+                  : "---"}
+              </span>
+            </p>
+          </div>
+
+          {/* Exchange Selector */}
+          <div className="flex items-center gap-2 bg-[#0F172A] px-3 py-2 rounded-lg">
+            <span className="text-[#94A3B8] text-xs font-light">API</span>
+            <select
+              value={selectedExchange}
+              onChange={(e) => setSelectedExchange(e.target.value)}
+              className="bg-transparent text-[#F1F5F9] text-sm focus:outline-none font-light cursor-pointer"
+            >
+              <option value="Binance">Binance</option>
+              <option value="Testnet">Testnet</option>
+            </select>
+          </div>
         </div>
 
         {/* Timeframe Selector */}
@@ -237,10 +451,10 @@ const Market = () => {
             <button
               key={tf}
               onClick={() => setTimeframe(tf)}
-              className={`px-3 py-1 rounded text-sm font-medium transition-colors ${
+              className={`px-3 py-1 rounded text-sm font-light transition-colors ${
                 timeframe === tf
-                  ? "bg-green-500 text-white"
-                  : "bg-[#0f1419] text-gray-400 hover:text-white"
+                  ? "bg-[#22C55E] text-white"
+                  : "bg-[#0F172A] text-[#94A3B8] hover:text-[#F1F5F9]"
               }`}
             >
               {tf}
@@ -279,8 +493,8 @@ const Market = () => {
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "#0f1419",
-                  border: "1px solid #2b2f3e",
+                  backgroundColor: "#0F172A",
+                  border: "1px solid #1E293B",
                   borderRadius: "8px",
                   padding: "10px 14px",
                 }}
@@ -291,13 +505,13 @@ const Market = () => {
                     const isGreen = entry.close >= entry.open;
                     return [
                       <div key="tooltip" className="space-y-2">
-                        <div className="text-white font-semibold text-sm border-b border-gray-700 pb-2">
+                        <div className="text-[#F1F5F9] font-normal text-sm border-b border-[#1E293B] pb-2">
                           {entry.dateTime}
                         </div>
-                        <div className="space-y-1 text-xs">
+                        <div className="space-y-1 text-xs font-light">
                           <div className="flex justify-between gap-4">
-                            <span className="text-gray-400">Open:</span>
-                            <span className="text-white font-medium">
+                            <span className="text-[#94A3B8]">Open:</span>
+                            <span className="text-[#F1F5F9] font-normal">
                               $
                               {entry.open.toLocaleString(undefined, {
                                 minimumFractionDigits: 2,
@@ -306,8 +520,8 @@ const Market = () => {
                             </span>
                           </div>
                           <div className="flex justify-between gap-4">
-                            <span className="text-gray-400">High:</span>
-                            <span className="text-white font-medium">
+                            <span className="text-[#94A3B8]">High:</span>
+                            <span className="text-[#F1F5F9] font-normal">
                               $
                               {entry.high.toLocaleString(undefined, {
                                 minimumFractionDigits: 2,
@@ -316,8 +530,8 @@ const Market = () => {
                             </span>
                           </div>
                           <div className="flex justify-between gap-4">
-                            <span className="text-gray-400">Low:</span>
-                            <span className="text-white font-medium">
+                            <span className="text-[#94A3B8]">Low:</span>
+                            <span className="text-[#F1F5F9] font-normal">
                               $
                               {entry.low.toLocaleString(undefined, {
                                 minimumFractionDigits: 2,
@@ -325,11 +539,11 @@ const Market = () => {
                               })}
                             </span>
                           </div>
-                          <div className="flex justify-between gap-4 border-t border-gray-700 pt-1">
-                            <span className="text-gray-400">Close:</span>
+                          <div className="flex justify-between gap-4 border-t border-[#1E293B] pt-1">
+                            <span className="text-[#94A3B8]">Close:</span>
                             <span
-                              className={`font-bold ${
-                                isGreen ? "text-green-400" : "text-red-400"
+                              className={`font-normal ${
+                                isGreen ? "text-[#22C55E]" : "text-red-400"
                               }`}
                             >
                               $
@@ -436,51 +650,224 @@ const Market = () => {
         </div>
       </div>
 
-      {/* Popular Pairs */}
-      <div className="flex gap-3 mb-6">
-        {popularPairs.map((pair) => (
-          <button
-            key={pair.symbol}
-            onClick={() => setSelectedPair(pair.symbol)}
-            className={`px-6 py-3 rounded-lg font-medium transition-colors ${
-              selectedPair === pair.symbol
-                ? "bg-green-500 text-white border-2 border-green-400"
-                : "bg-[#1a1f2e] text-gray-300 border-2 border-transparent hover:border-gray-600"
-            }`}
-          >
-            {pair.label}
-          </button>
-        ))}
+      {/* Popular Pairs with Settings */}
+      <div className="flex items-center justify-between gap-3 mb-6">
+        {/* Left side - 6 pair buttons */}
+        <div className="flex gap-3">
+          {popularPairs.map((pair) => (
+            <button
+              key={pair.symbol}
+              onClick={() => setSelectedPair(pair.symbol)}
+              className={`px-6 py-3 rounded-xl font-light transition-all ${
+                selectedPair === pair.symbol
+                  ? "bg-[#22C55E] text-white shadow-lg shadow-[#22C55E]/30"
+                  : "bg-[#1E293B] text-[#F1F5F9] hover:bg-[#22C55E]/20"
+              }`}
+            >
+              {pair.label}
+            </button>
+          ))}
+        </div>
 
-        <button className="ml-auto p-3 bg-green-500 text-white rounded-lg hover:bg-green-600">
-          ☰
+        {/* Right side - Settings button */}
+        <button
+          onClick={() => setShowSettingsModal(true)}
+          className="p-3 px-5 bg-[#1E293B] text-[#F1F5F9] rounded-xl hover:bg-[#22C55E]/20 transition-all flex items-center gap-2"
+        >
+          <SettingsIcon sx={{ fontSize: 20 }} />
+          <span className="font-light">Settings</span>
         </button>
       </div>
 
+      {/* Settings Modal */}
+      {showSettingsModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-[#1E293B] rounded-2xl p-6 max-w-2xl w-full mx-4 border border-[#0F172A]">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-normal text-[#F1F5F9]">
+                Customize Pairs
+              </h2>
+              <button
+                onClick={() => setShowSettingsModal(false)}
+                className="text-[#94A3B8] hover:text-[#F1F5F9] text-2xl"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <p className="text-[#94A3B8] font-light">
+                Select up to 6 trading pairs to display as quick access buttons
+                (currently {selectedPairsForButtons.length}/6 selected):
+              </p>
+
+              <div className="grid grid-cols-2 gap-3">
+                {allAvailablePairs.map((pair) => {
+                  const isSelected = selectedPairsForButtons.includes(
+                    pair.symbol
+                  );
+                  return (
+                    <button
+                      key={pair.symbol}
+                      onClick={() => togglePairSelection(pair.symbol)}
+                      className={`px-4 py-3 rounded-xl transition-all text-left ${
+                        isSelected
+                          ? "bg-[#22C55E] text-white shadow-lg shadow-[#22C55E]/30"
+                          : "bg-[#0F172A] text-[#F1F5F9] hover:bg-[#22C55E]/20"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <span className="font-normal">{pair.label}</span>
+                          <span className="text-xs text-[#94A3B8] ml-2 font-light">
+                            {pair.symbol}
+                          </span>
+                        </div>
+                        {isSelected && <span className="text-lg">✓</span>}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-[#0F172A]">
+                <button
+                  onClick={() => {
+                    setShowSettingsModal(false);
+                    // Reset to saved state
+                    const saved = localStorage.getItem("selectedPairs");
+                    if (saved) {
+                      setSelectedPairsForButtons(JSON.parse(saved));
+                    }
+                  }}
+                  className="px-6 py-2 bg-[#0F172A] text-[#F1F5F9] rounded-xl hover:bg-[#1E293B] transition-colors font-light"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={saveSettings}
+                  className="px-6 py-2 bg-[#22C55E] text-white rounded-xl hover:bg-[#22C55E]/80 transition-colors font-light"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Price Table */}
-      <div className="bg-[#1a1f2e] rounded-lg overflow-hidden">
+      <div className="bg-[#1E293B] rounded-2xl overflow-hidden max-w-4xl my-20 mx-auto">
+        <div className="px-6 py-4 border-b border-[#0F172A]">
+          <h3 className="text-xl font-normal text-[#F1F5F9]">
+            Market Overview
+          </h3>
+        </div>
         <table className="w-full">
           <thead>
-            <tr className="border-b border-gray-700">
-              <th className="text-left p-4 text-gray-400 font-medium">Pair</th>
-              <th className="text-right p-4 text-gray-400 font-medium">
-                Price
+            <tr className="border-b border-[#0F172A] bg-[#0F172A]">
+              <th
+                className="text-left p-5 text-[#94A3B8] font-normal text-base cursor-pointer hover:text-[#F1F5F9] transition-colors"
+                onClick={() => handleSort("pair")}
+              >
+                <div className="flex items-center gap-2">
+                  Pair
+                  {sortConfig?.key === "pair" && (
+                    <span className="text-[#22C55E]">
+                      {sortConfig.direction === "asc" ? "↑" : "↓"}
+                    </span>
+                  )}
+                </div>
+              </th>
+              <th
+                className="text-right p-5 text-[#94A3B8] font-normal text-base cursor-pointer hover:text-[#F1F5F9] transition-colors"
+                onClick={() => handleSort("price")}
+              >
+                <div className="flex items-center justify-end gap-2">
+                  Price
+                  {sortConfig?.key === "price" && (
+                    <span className="text-[#22C55E]">
+                      {sortConfig.direction === "asc" ? "↑" : "↓"}
+                    </span>
+                  )}
+                </div>
+              </th>
+              <th
+                className="text-right p-5 text-[#94A3B8] font-normal text-base cursor-pointer hover:text-[#F1F5F9] transition-colors"
+                onClick={() => handleSort("change")}
+              >
+                <div className="flex items-center justify-end gap-2">
+                  24h Change
+                  {sortConfig?.key === "change" && (
+                    <span className="text-[#22C55E]">
+                      {sortConfig.direction === "asc" ? "↑" : "↓"}
+                    </span>
+                  )}
+                </div>
+              </th>
+              <th
+                className="text-right p-5 text-[#94A3B8] font-normal text-base cursor-pointer hover:text-[#F1F5F9] transition-colors"
+                onClick={() => handleSort("volume")}
+              >
+                <div className="flex items-center justify-end gap-2">
+                  Volume
+                  {sortConfig?.key === "volume" && (
+                    <span className="text-[#22C55E]">
+                      {sortConfig.direction === "asc" ? "↑" : "↓"}
+                    </span>
+                  )}
+                </div>
               </th>
             </tr>
           </thead>
           <tbody>
-            {prices.slice(0, 10).map((item, index) => (
-              <tr
-                key={index}
-                className="border-b border-gray-800 hover:bg-[#0f1419] cursor-pointer transition-colors"
-                onClick={() => setSelectedPair(item.symbol)}
-              >
-                <td className="p-4 text-white font-medium">{item.symbol}</td>
-                <td className="p-4 text-right text-white">
-                  ${formatPrice(item.price)}
-                </td>
-              </tr>
-            ))}
+            {getSortedPrices().map((item, index) => {
+              // Find matching ticker data for this symbol
+              const ticker = tickerData.find((t) => t.symbol === item.symbol);
+              const change24h = ticker
+                ? parseFloat(ticker.priceChangePercent).toFixed(2)
+                : "0.00";
+              const isPositive = parseFloat(change24h) > 0;
+              const volume = ticker
+                ? parseFloat(ticker.quoteVolume).toFixed(0)
+                : "0";
+
+              return (
+                <tr
+                  key={index}
+                  className="border-b border-[#0F172A] hover:bg-[#0F172A] cursor-pointer transition-colors"
+                  onClick={() => setSelectedPair(item.symbol)}
+                >
+                  <td className="p-5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[#F1F5F9] font-normal text-base">
+                        {item.symbol}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="p-5 text-right">
+                    <span className="text-[#F1F5F9] font-normal text-base">
+                      ${formatPrice(item.price)}
+                    </span>
+                  </td>
+                  <td className="p-5 text-right">
+                    <span
+                      className={`font-normal text-base ${
+                        isPositive ? "text-[#22C55E]" : "text-red-400"
+                      }`}
+                    >
+                      {isPositive ? "+" : ""}
+                      {change24h}%
+                    </span>
+                  </td>
+                  <td className="p-5 text-right">
+                    <span className="text-[#94A3B8] font-light text-base">
+                      ${parseInt(volume).toLocaleString()}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
