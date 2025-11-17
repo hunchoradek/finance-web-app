@@ -1,0 +1,95 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+
+jobs:
+  # Backend Django Tests
+  backend-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        working-directory: ./backend/financeWebAppBackend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Django migrations check
+        working-directory: ./backend/financeWebAppBackend
+        run: |
+          python manage.py makemigrations --check --dry-run
+
+      - name: Run Django tests
+        working-directory: ./backend/financeWebAppBackend
+        run: |
+          python manage.py test
+
+      - name: Check Django code style with flake8
+        working-directory: ./backend/financeWebAppBackend
+        run: |
+          pip install flake8
+          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+          flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+
+  # Frontend React Tests
+  frontend-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: "18"
+          cache: "npm"
+          cache-dependency-path: ./trading-dashboard/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ./trading-dashboard
+        run: npm ci
+
+      - name: Run ESLint
+        working-directory: ./trading-dashboard
+        run: npm run lint || true
+
+      - name: Run TypeScript check
+        working-directory: ./trading-dashboard
+        run: npx tsc --noEmit
+
+      - name: Build project
+        working-directory: ./trading-dashboard
+        run: npm run build
+
+  # Code Quality Check
+  code-quality:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Check for large files
+        run: |
+          find . -type f -size +10M | grep -v node_modules | grep -v .git || true
+
+      - name: Check for secrets
+        run: |
+          if grep -r "SECRET_KEY\s*=\s*['\"]" --include="*.py" .; then
+            echo "Warning: Hardcoded SECRET_KEY found"
+            exit 1
+          fi
