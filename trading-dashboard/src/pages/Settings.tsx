@@ -86,7 +86,7 @@ const Settings = () => {
         setMessage(data.error || "Failed to save testnet keys");
         setMessageType("error");
       }
-    } catch (err) {
+    } catch {
       setMessage("Failed to connect to the server");
       setMessageType("error");
     } finally {
@@ -94,7 +94,7 @@ const Settings = () => {
     }
   };
 
-  const handleSaveBinance = async () => {
+  const handleDisable2FA = async () => {
     setLoading(true);
     setMessage("");
     const token = localStorage.getItem("authToken");
@@ -120,7 +120,7 @@ const Settings = () => {
         setMessage(data.error || "Failed to save Binance keys");
         setMessageType("error");
       }
-    } catch (err) {
+    } catch {
       setMessage("Failed to connect to the server");
       setMessageType("error");
     } finally {

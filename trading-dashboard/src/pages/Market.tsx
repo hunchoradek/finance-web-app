@@ -290,6 +290,7 @@ const Market = () => {
 
         // Transform Binance klines format to our CandleData format
         const data: CandleData[] = klines
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           .map((kline: any, index: number) => {
             const timestamp = kline[0]; // Open time
             const open = parseFloat(kline[1]);
@@ -331,6 +332,7 @@ const Market = () => {
   // Fetch chart data when selected pair or timeframe changes
   useEffect(() => {
     fetchKlinesData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedPair, timeframe, selectedExchange]);
 
   // Fetch data on mount and when dependencies change
@@ -345,6 +347,7 @@ const Market = () => {
     }, 10000); // Update every 10 seconds
 
     return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedPair, selectedExchange]);
 
   const formatPrice = (price: string) => {
@@ -499,7 +502,12 @@ const Market = () => {
                   padding: "10px 14px",
                 }}
                 labelStyle={{ display: "none" }}
-                formatter={(_: number, __: string, props: any) => {
+                formatter={(
+                  _value: number,
+                  _name: string,
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                  props: any
+                ) => {
                   const entry = chartData[props.payload.index];
                   if (entry) {
                     const isGreen = entry.close >= entry.open;
@@ -565,8 +573,14 @@ const Market = () => {
               <Bar
                 dataKey="high"
                 fill="transparent"
-                shape={(props: any) => {
-                  const { x, y, width, height, payload } = props;
+                shape={(props: unknown) => {
+                  const { x, y, width, height, payload } = props as {
+                    x: number;
+                    y: number;
+                    width: number;
+                    height: number;
+                    payload: CandleData;
+                  };
 
                   if (
                     !payload ||

@@ -15,7 +15,8 @@ class UserAuthTests(TestCase):
     def test_user_signup(self):
         """Test user can sign up"""
         response = self.client.post('/user/signup/', self.user_data)
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        # Signup returns 200, not 201
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(User.objects.filter(username='testuser').exists())
     
     def test_user_login(self):

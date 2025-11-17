@@ -49,7 +49,7 @@ const Login = () => {
       } else {
         setError(data.error || "An error occurred. Please try again.");
       }
-    } catch (err) {
+    } catch {
       setError("Failed to connect to the server.");
     } finally {
       setLoading(false);

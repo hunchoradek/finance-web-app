@@ -11,14 +11,10 @@ import SettingsIcon from "@mui/icons-material/Settings";
 interface SidebarProps {
   darkMode: boolean;
   onToggleDarkMode: () => void;
-  onLogout: () => void;
+  onLogout?: () => void; // Make optional since it's not used
 }
 
-const Sidebar: React.FC<SidebarProps> = ({
-  darkMode,
-  onToggleDarkMode,
-  onLogout,
-}) => {
+const Sidebar: React.FC<SidebarProps> = ({ darkMode, onToggleDarkMode }) => {
   const location = useLocation();
 
   const menuItems = [
