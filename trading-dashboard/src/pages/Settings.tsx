@@ -94,7 +94,7 @@ const Settings = () => {
     }
   };
 
-  const handleDisable2FA = async () => {
+  const handleSaveBinance = async () => {
     setLoading(true);
     setMessage("");
     const token = localStorage.getItem("authToken");
