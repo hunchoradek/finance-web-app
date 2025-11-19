@@ -22,30 +22,36 @@ from rest_framework.permissions import IsAuthenticated
 @authentication_classes([SessionAuthentication, TokenAuthentication])
 @permission_classes([IsAuthenticated])
 def market_order(request, *args, **kwargs):
-    api_key = get_object_or_404(BinanceApiKeys, user = request.user).apiKey
-    secret_key = get_object_or_404(BinanceApiKeys, user = request.user).secretKey
-    client = Client(api_key = api_key, api_secret = secret_key, tld = "com")
-    order = client.create_order(symbol = request.data.get("symbol"),
-                                side = request.data.get("side"),
-                                type = "MARKET",
-                                quantity = request.data.get("quantity"))
-    return Response(order, status.HTTP_200_OK)
+    try:
+        api_key = get_object_or_404(BinanceApiKeys, user = request.user).apiKey
+        secret_key = get_object_or_404(BinanceApiKeys, user = request.user).secretKey
+        client = Client(api_key = api_key, api_secret = secret_key, tld = "com")
+        order = client.create_order(symbol = request.data.get("symbol"),
+                                    side = request.data.get("side"),
+                                    type = "MARKET",
+                                    quantity = request.data.get("quantity"))
+        return Response(order, status.HTTP_200_OK)
+    except Exception as e:
+        return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
 # Limit Order
 @api_view(['POST'])
 @authentication_classes([SessionAuthentication, TokenAuthentication])
 @permission_classes([IsAuthenticated])
 def limit_order(request, *args, **kwargs):
-    api_key = get_object_or_404(BinanceApiKeys, user = request.user).apiKey
-    secret_key = get_object_or_404(BinanceApiKeys, user = request.user).secretKey
-    client = Client(api_key = api_key, api_secret = secret_key, tld = "com")
-    order = client.create_order(symbol = request.symbol,
-                                side = request.side,
-                                type = "LIMIT",
-                                quantity = request.quantity,
-                                timeInForce = "GTC",
-                                price = request.price)
-    return Response(order, status.HTTP_200_OK)
+    try:
+        api_key = get_object_or_404(BinanceApiKeys, user = request.user).apiKey
+        secret_key = get_object_or_404(BinanceApiKeys, user = request.user).secretKey
+        client = Client(api_key = api_key, api_secret = secret_key, tld = "com")
+        order = client.create_order(symbol = request.data.get("symbol"),
+                                    side = request.data.get("side"),
+                                    type = "LIMIT",
+                                    quantity = request.data.get("quantity"),
+                                    timeInForce = "GTC",
+                                    price = request.data.get("price"))
+        return Response(order, status.HTTP_200_OK)
+    except Exception as e:
+        return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
 # Get active orders of symbol
 @api_view(['GET'])
@@ -87,30 +93,36 @@ def cancel_order(request, *args, **kwargs):
 @authentication_classes([SessionAuthentication, TokenAuthentication])
 @permission_classes([IsAuthenticated])
 def testnet_market_order(request, *args, **kwargs):
-    api_key = get_object_or_404(BinanceTestnetKeys, user = request.user).apiKey
-    secret_key = get_object_or_404(BinanceTestnetKeys, user = request.user).secretKey
-    client = Client(api_key = api_key, api_secret = secret_key, tld = "com", testnet = True)
-    order = client.create_order(symbol = request.data.get("symbol"),
-                                side = request.data.get("side"),
-                                type = "MARKET",
-                                quantity = request.data.get("quantity"))
-    return Response(order, status.HTTP_200_OK)
+    try:
+        api_key = get_object_or_404(BinanceTestnetKeys, user = request.user).apiKey
+        secret_key = get_object_or_404(BinanceTestnetKeys, user = request.user).secretKey
+        client = Client(api_key = api_key, api_secret = secret_key, tld = "com", testnet = True)
+        order = client.create_order(symbol = request.data.get("symbol"),
+                                    side = request.data.get("side"),
+                                    type = "MARKET",
+                                    quantity = request.data.get("quantity"))
+        return Response(order, status.HTTP_200_OK)
+    except Exception as e:
+        return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
 # Limit Order
 @api_view(['POST'])
 @authentication_classes([SessionAuthentication, TokenAuthentication])
 @permission_classes([IsAuthenticated])
 def testnet_limit_order(request, *args, **kwargs):
-    api_key = get_object_or_404(BinanceTestnetKeys, user = request.user).apiKey
-    secret_key = get_object_or_404(BinanceTestnetKeys, user = request.user).secretKey
-    client = Client(api_key = api_key, api_secret = secret_key, tld = "com", testnet = True)
-    order = client.create_order(symbol = request.data.get("symbol"),
-                                side = request.data.get("side"),
-                                type = "LIMIT",
-                                quantity = request.data.get("quantity"),
-                                timeInForce = "GTC",
-                                price = request.data.get("price"))
-    return Response(order, status.HTTP_200_OK)
+    try:
+        api_key = get_object_or_404(BinanceTestnetKeys, user = request.user).apiKey
+        secret_key = get_object_or_404(BinanceTestnetKeys, user = request.user).secretKey
+        client = Client(api_key = api_key, api_secret = secret_key, tld = "com", testnet = True)
+        order = client.create_order(symbol = request.data.get("symbol"),
+                                    side = request.data.get("side"),
+                                    type = "LIMIT",
+                                    quantity = request.data.get("quantity"),
+                                    timeInForce = "GTC",
+                                    price = request.data.get("price"))
+        return Response(order, status.HTTP_200_OK)
+    except Exception as e:
+        return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
 # Get active orders of symbol
 @api_view(['GET'])

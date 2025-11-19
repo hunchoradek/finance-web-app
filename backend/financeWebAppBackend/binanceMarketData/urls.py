@@ -14,4 +14,6 @@ urlpatterns = [
     path('testnet/klines/', views.get_testnet_klines, name='testnet-klines'),
     path('24hr-ticker/', views.get_24hr_ticker, name='binance-24hr-ticker'),
     path('testnet/24hr-ticker/', views.get_testnet_24hr_ticker, name='testnet-24hr-ticker'),
+    path('order-book/', views.get_order_book, name='binance-order-book'),
+    path('testnet/order-book/', views.get_testnet_order_book, name='testnet-order-book'),
 ]

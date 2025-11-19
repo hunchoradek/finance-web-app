@@ -90,6 +90,24 @@ def get_24hr_ticker(request, *args, **kwargs):
     except Exception as e:
         return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
+# Get Order Book
+@api_view(['GET'])
+@authentication_classes([SessionAuthentication, TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def get_order_book(request, *args, **kwargs):
+    api_key = get_object_or_404(BinanceApiKeys, user = request.user).apiKey
+    secret_key = get_object_or_404(BinanceApiKeys, user = request.user).secretKey
+    client = Client(api_key = api_key, api_secret = secret_key, tld = "com")
+    
+    symbol = request.query_params.get("symbol", "BTCUSDT")
+    limit = request.query_params.get("limit", 10)
+    
+    try:
+        order_book = client.get_order_book(symbol=symbol, limit=int(limit))
+        return Response(order_book)
+    except Exception as e:
+        return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
 
 # For Testnet
 
@@ -165,5 +183,23 @@ def get_testnet_24hr_ticker(request, *args, **kwargs):
         # Get 24hr ticker for all symbols
         ticker = client.get_ticker()
         return Response(ticker)
+    except Exception as e:
+        return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+# Get Order Book (Testnet)
+@api_view(['GET'])
+@authentication_classes([SessionAuthentication, TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def get_testnet_order_book(request, *args, **kwargs):
+    api_key = get_object_or_404(BinanceTestnetKeys, user = request.user).apiKey
+    secret_key = get_object_or_404(BinanceTestnetKeys, user = request.user).secretKey
+    client = Client(api_key = api_key, api_secret = secret_key, tld = "com", testnet = True)
+    
+    symbol = request.query_params.get("symbol", "BTCUSDT")
+    limit = request.query_params.get("limit", 10)
+    
+    try:
+        order_book = client.get_order_book(symbol=symbol, limit=int(limit))
+        return Response(order_book)
     except Exception as e:
         return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
