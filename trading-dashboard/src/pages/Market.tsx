@@ -361,9 +361,9 @@ const Market = () => {
   };
 
   return (
-    <div className="px-8">
+    <div className="px-8 max-w-full overflow-x-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8 px-8">
+      <div className="flex items-center justify-between mb-8 px-8 pt-8">
         <h1 className="text-3xl font-light text-[#F1F5F9] flex items-center gap-3">
           <ShowChartIcon sx={{ fontSize: 32 }} />
           Market Data

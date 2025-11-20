@@ -8,7 +8,8 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 import TrendingDownIcon from "@mui/icons-material/TrendingDown";
 import RefreshIcon from "@mui/icons-material/Refresh";
-import { LineChart, Line, ResponsiveContainer } from "recharts";
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 
 interface Balance {
   asset: string;
@@ -22,7 +23,6 @@ interface AssetData {
   value: number;
   price: number;
   change24h: number;
-  sparklineData: { time: string; price: number }[];
 }
 
 const Portfolio = () => {
@@ -35,6 +35,8 @@ const Portfolio = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [selectedExchange, setSelectedExchange] = useState("Binance Testnet");
+  const [sortColumn, setSortColumn] = useState<string>("value");
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
 
   const currencySymbols = {
     USD: "$",
@@ -166,96 +168,44 @@ const Portfolio = () => {
         changeMap[asset] = parseFloat(t.priceChangePercent);
       });
 
-      // Fetch sparkline data for each asset
-      const assetDataPromises = nonZeroBalances.map(
-        async (balance: Balance) => {
-          const amount = parseFloat(balance.free) + parseFloat(balance.locked);
-          let price = 0;
-          let change24h = 0;
-          let sparklineData: { time: string; price: number }[] = [];
+      // Create asset data
+      const assetsData = nonZeroBalances.map((balance: Balance) => {
+        const amount = parseFloat(balance.free) + parseFloat(balance.locked);
+        let price = 0;
+        let change24h = 0;
 
-          if (balance.asset === "USDT" || balance.asset === "BUSD") {
-            price = 1;
-            change24h = 0;
-            sparklineData = Array(24)
-              .fill(0)
-              .map((_, i) => ({
-                time: `${i}h`,
-                price: 1,
-              }));
-          } else {
-            price = priceMap[balance.asset] || 0;
-            change24h = changeMap[balance.asset] || 0;
-
-            // Fetch 1h klines for sparkline (last 24 hours)
-            try {
-              const klinesEndpoint =
-                selectedExchange === "Binance Testnet"
-                  ? "/binance-market-data/testnet/klines/"
-                  : "/binance-market-data/klines/";
-
-              const klinesRes = await fetch(
-                `http://127.0.0.1:8000${klinesEndpoint}?symbol=${balance.asset}USDT&interval=1h&limit=24`,
-                {
-                  headers: {
-                    Authorization: `Token ${token}`,
-                  },
-                }
-              );
-
-              if (klinesRes.ok) {
-                const klinesData = await klinesRes.json();
-
-                if (Array.isArray(klinesData)) {
-                  sparklineData = klinesData.map((k: any, idx: number) => ({
-                    time: `${idx}h`,
-                    price: parseFloat(k[4]), // Close price
-                  }));
-                }
-              } else {
-                // Symbol might not have USDT pair, create flat line
-                sparklineData = Array(24)
-                  .fill(0)
-                  .map((_, i) => ({
-                    time: `${i}h`,
-                    price: price,
-                  }));
-              }
-            } catch (error) {
-              // On error, create flat line with current price
-              sparklineData = Array(24)
-                .fill(0)
-                .map((_, i) => ({
-                  time: `${i}h`,
-                  price: price,
-                }));
-            }
-          }
-
-          const value = amount * price;
-
-          return {
-            asset: balance.asset,
-            amount,
-            value,
-            price,
-            change24h,
-            sparklineData,
-          };
+        if (balance.asset === "USDT" || balance.asset === "BUSD") {
+          price = 1;
+          change24h = 0;
+        } else {
+          price = priceMap[balance.asset] || 0;
+          change24h = changeMap[balance.asset] || 0;
         }
-      );
 
-      const assetsData = await Promise.all(assetDataPromises);
+        const value = amount * price;
+
+        return {
+          asset: balance.asset,
+          amount,
+          value,
+          price,
+          change24h,
+        };
+      });
 
       // Sort by value (highest first)
-      assetsData.sort((a, b) => b.value - a.value);
+      assetsData.sort((a: AssetData, b: AssetData) => b.value - a.value);
 
       // Calculate total portfolio value
-      const total = assetsData.reduce((sum, asset) => sum + asset.value, 0);
+      const total = assetsData.reduce(
+        (sum: number, asset: AssetData) => sum + asset.value,
+        0
+      );
 
       // Calculate total change (weighted average)
       const totalChangeValue = assetsData.reduce(
-        (sum, asset) => sum + (asset.value * asset.change24h) / 100,
+        (sum: number, asset: AssetData) =>
+          sum + (asset.value * asset.change24h) / 100,
         0
       );
       const changePercent = total > 0 ? (totalChangeValue / total) * 100 : 0;
@@ -275,6 +225,49 @@ const Portfolio = () => {
       setLoading(false);
     }
   };
+
+  const handleSort = (column: string) => {
+    if (sortColumn === column) {
+      setSortDirection(sortDirection === "asc" ? "desc" : "asc");
+    } else {
+      setSortColumn(column);
+      setSortDirection("desc");
+    }
+  };
+
+  const sortedBalances = [...balances].sort((a, b) => {
+    let aValue: any;
+    let bValue: any;
+
+    switch (sortColumn) {
+      case "asset":
+        aValue = a.asset;
+        bValue = b.asset;
+        break;
+      case "amount":
+        aValue = a.amount;
+        bValue = b.amount;
+        break;
+      case "price":
+        aValue = a.price;
+        bValue = b.price;
+        break;
+      case "value":
+        aValue = a.value;
+        bValue = b.value;
+        break;
+      case "performance":
+        aValue = a.change24h;
+        bValue = b.change24h;
+        break;
+      default:
+        return 0;
+    }
+
+    if (aValue < bValue) return sortDirection === "asc" ? -1 : 1;
+    if (aValue > bValue) return sortDirection === "asc" ? 1 : -1;
+    return 0;
+  });
 
   const formatCurrency = (value: number) => {
     const convertedValue = value * conversionRates[currency];
@@ -438,28 +431,80 @@ const Portfolio = () => {
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-[#334155]">
-                    <th className="text-left px-4 py-4 text-[#94A3B8] font-normal text-sm">
-                      Asset
+                    <th
+                      className="text-left px-4 py-4 text-[#94A3B8] font-normal text-sm cursor-pointer hover:text-[#F1F5F9] transition-colors"
+                      onClick={() => handleSort("asset")}
+                    >
+                      <div className="flex items-center gap-2">
+                        Asset
+                        {sortColumn === "asset" &&
+                          (sortDirection === "asc" ? (
+                            <ArrowUpwardIcon sx={{ fontSize: 16 }} />
+                          ) : (
+                            <ArrowDownwardIcon sx={{ fontSize: 16 }} />
+                          ))}
+                      </div>
                     </th>
-                    <th className="text-left px-4 py-4 text-[#94A3B8] font-normal text-sm">
-                      Amount
+                    <th
+                      className="text-left px-4 py-4 text-[#94A3B8] font-normal text-sm cursor-pointer hover:text-[#F1F5F9] transition-colors"
+                      onClick={() => handleSort("amount")}
+                    >
+                      <div className="flex items-center gap-2">
+                        Amount
+                        {sortColumn === "amount" &&
+                          (sortDirection === "asc" ? (
+                            <ArrowUpwardIcon sx={{ fontSize: 16 }} />
+                          ) : (
+                            <ArrowDownwardIcon sx={{ fontSize: 16 }} />
+                          ))}
+                      </div>
                     </th>
-                    <th className="text-left px-4 py-4 text-[#94A3B8] font-normal text-sm">
-                      Price
+                    <th
+                      className="text-left px-4 py-4 text-[#94A3B8] font-normal text-sm cursor-pointer hover:text-[#F1F5F9] transition-colors"
+                      onClick={() => handleSort("price")}
+                    >
+                      <div className="flex items-center gap-2">
+                        Price
+                        {sortColumn === "price" &&
+                          (sortDirection === "asc" ? (
+                            <ArrowUpwardIcon sx={{ fontSize: 16 }} />
+                          ) : (
+                            <ArrowDownwardIcon sx={{ fontSize: 16 }} />
+                          ))}
+                      </div>
                     </th>
-                    <th className="text-left px-4 py-4 text-[#94A3B8] font-normal text-sm">
-                      Value
+                    <th
+                      className="text-left px-4 py-4 text-[#94A3B8] font-normal text-sm cursor-pointer hover:text-[#F1F5F9] transition-colors"
+                      onClick={() => handleSort("value")}
+                    >
+                      <div className="flex items-center gap-2">
+                        Value
+                        {sortColumn === "value" &&
+                          (sortDirection === "asc" ? (
+                            <ArrowUpwardIcon sx={{ fontSize: 16 }} />
+                          ) : (
+                            <ArrowDownwardIcon sx={{ fontSize: 16 }} />
+                          ))}
+                      </div>
                     </th>
-                    <th className="text-left px-4 py-4 text-[#94A3B8] font-normal text-sm">
-                      Performance
-                    </th>
-                    <th className="text-right px-4 py-4 text-[#94A3B8] font-normal text-sm">
-                      24h Trend
+                    <th
+                      className="text-left px-4 py-4 text-[#94A3B8] font-normal text-sm cursor-pointer hover:text-[#F1F5F9] transition-colors"
+                      onClick={() => handleSort("performance")}
+                    >
+                      <div className="flex items-center gap-2">
+                        Performance
+                        {sortColumn === "performance" &&
+                          (sortDirection === "asc" ? (
+                            <ArrowUpwardIcon sx={{ fontSize: 16 }} />
+                          ) : (
+                            <ArrowDownwardIcon sx={{ fontSize: 16 }} />
+                          ))}
+                      </div>
                     </th>
                   </tr>
                 </thead>
                 <tbody>
-                  {balances.map((asset) => (
+                  {sortedBalances.map((asset) => (
                     <tr
                       key={asset.asset}
                       className="border-b border-[#334155] hover:bg-[#0F172A] transition-colors"
@@ -500,29 +545,6 @@ const Portfolio = () => {
                             {asset.change24h >= 0 ? "+" : ""}
                             {asset.change24h.toFixed(2)}%
                           </span>
-                        </div>
-                      </td>
-                      <td className="px-4 py-4">
-                        <div style={{ width: 128, height: 48 }}>
-                          {asset.sparklineData.length > 0 ? (
-                            <ResponsiveContainer width={128} height={48}>
-                              <LineChart data={asset.sparklineData}>
-                                <Line
-                                  type="monotone"
-                                  dataKey="price"
-                                  stroke={
-                                    asset.change24h >= 0 ? "#22C55E" : "#EF4444"
-                                  }
-                                  strokeWidth={2}
-                                  dot={false}
-                                />
-                              </LineChart>
-                            </ResponsiveContainer>
-                          ) : (
-                            <div className="text-[#94A3B8] text-xs">
-                              No data
-                            </div>
-                          )}
                         </div>
                       </td>
                     </tr>
