@@ -5,6 +5,7 @@ import {
   Route,
   Navigate,
 } from "react-router-dom";
+import { ThemeProvider, useTheme } from "./contexts/ThemeContext";
 import Sidebar from "./components/Sidebar";
 import Dashboard from "./pages/Dashboard";
 import Market from "./pages/Market";
@@ -16,7 +17,6 @@ import Login from "./pages/Login";
 import "./App.css";
 
 function App() {
-  const [darkMode, setDarkMode] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
@@ -44,10 +44,6 @@ function App() {
     };
   }, []);
 
-  const toggleDarkMode = () => {
-    setDarkMode(!darkMode);
-  };
-
   const handleLogout = () => {
     localStorage.removeItem("authToken");
     setIsAuthenticated(false);
@@ -56,41 +52,51 @@ function App() {
   // If not authenticated, show login page
   if (!isAuthenticated) {
     return (
-      <Router>
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="*" element={<Navigate to="/login" replace />} />
-        </Routes>
-      </Router>
+      <ThemeProvider>
+        <Router>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="*" element={<Navigate to="/login" replace />} />
+          </Routes>
+        </Router>
+      </ThemeProvider>
     );
   }
 
   return (
-    <div className={`min-h-screen font-roboto ${darkMode ? "dark" : "light"}`}>
+    <ThemeProvider>
       <Router>
-        <div className="flex w-full">
-          <Sidebar
-            darkMode={darkMode}
-            onToggleDarkMode={toggleDarkMode}
-            onLogout={handleLogout}
-          />
-          <main
-            className={`w-[80vw] ml-[20vw] p-8 min-h-screen ${
-              darkMode ? "bg-[#0F172A]" : "bg-[#F8FAFC]"
-            }`}
-          >
-            <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/market" element={<Market />} />
-              <Route path="/portfolio" element={<Portfolio />} />
-              <Route path="/transactions" element={<Transactions />} />
-              <Route path="/trading" element={<Trading />} />
-              <Route path="/settings" element={<Settings />} />
-              <Route path="/login" element={<Navigate to="/" replace />} />
-            </Routes>
-          </main>
-        </div>
+        <AppContent onLogout={handleLogout} />
       </Router>
+    </ThemeProvider>
+  );
+}
+
+function AppContent({ onLogout }: { onLogout: () => void }) {
+  const { darkMode, colors } = useTheme();
+
+  return (
+    <div
+      className={`min-h-screen font-roboto ${darkMode ? "dark" : "light"}`}
+      style={{ backgroundColor: colors.background }}
+    >
+      <div className="flex w-full">
+        <Sidebar onLogout={onLogout} />
+        <main
+          className="w-[80vw] ml-[20vw] p-8 min-h-screen"
+          style={{ backgroundColor: colors.background }}
+        >
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/market" element={<Market />} />
+            <Route path="/portfolio" element={<Portfolio />} />
+            <Route path="/transactions" element={<Transactions />} />
+            <Route path="/trading" element={<Trading />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/login" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
+      </div>
     </div>
   );
 }

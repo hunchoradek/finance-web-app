@@ -10,6 +10,8 @@ import TrendingDownIcon from "@mui/icons-material/TrendingDown";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+import { useThemedStyles } from "../hooks/useThemedStyles";
+import { useTheme } from "../contexts/ThemeContext";
 
 interface Balance {
   asset: string;
@@ -27,6 +29,8 @@ interface AssetData {
 
 const Portfolio = () => {
   const navigate = useNavigate();
+  const { colors } = useThemedStyles();
+  const { darkMode } = useTheme();
   const [balances, setBalances] = useState<AssetData[]>([]);
   const [totalValue, setTotalValue] = useState(0);
   const [totalChange, setTotalChange] = useState(0);
@@ -284,7 +288,7 @@ const Portfolio = () => {
     <div className="px-8 max-w-full overflow-x-hidden">
       {/* Header */}
       <div className="flex items-center justify-between mb-8 px-8 pt-8">
-        <h1 className="text-3xl font-light text-[#F1F5F9] flex items-center gap-3">
+        <h1 className="text-3xl font-light flex items-center gap-3" style={{ color: colors.text }}>
           <AccountBalanceWalletIcon sx={{ fontSize: 32 }} />
           Wallet
         </h1>
@@ -292,43 +296,54 @@ const Portfolio = () => {
           {/* Refresh button */}
           <button
             onClick={fetchBalances}
-            className="w-12 h-12 bg-[#1E293B] rounded-xl flex items-center justify-center hover:bg-[#22C55E] transition-colors group"
+            className="w-12 h-12 rounded-xl flex items-center justify-center transition-colors"
+            style={{ backgroundColor: colors.surface }}
+            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accent}
+            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.surface}
           >
-            <RefreshIcon
-              sx={{ fontSize: 24 }}
-              className="text-[#F1F5F9] group-hover:text-white"
-            />
+            <RefreshIcon sx={{ fontSize: 24, color: colors.text }} />
           </button>
           {/* Search button */}
-          <button className="w-12 h-12 bg-[#1E293B] rounded-xl flex items-center justify-center hover:bg-[#22C55E] transition-colors group">
-            <SearchIcon
-              sx={{ fontSize: 24 }}
-              className="text-[#F1F5F9] group-hover:text-white"
-            />
+          <button 
+            className="w-12 h-12 rounded-xl flex items-center justify-center transition-colors"
+            style={{ backgroundColor: colors.surface }}
+            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accent}
+            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.surface}
+          >
+            <SearchIcon sx={{ fontSize: 24, color: colors.text }} />
           </button>
           {/* Profile */}
-          <div className="flex items-center gap-3 bg-[#1E293B] px-4 py-2 rounded-xl">
-            <div className="w-10 h-10 bg-[#94A3B8] rounded-full"></div>
-            <span className="text-[#F1F5F9] font-light">Name Surname</span>
+          <div className="flex items-center gap-3 px-4 py-2 rounded-xl" style={{ backgroundColor: colors.surface }}>
+            <div className="w-10 h-10 rounded-full" style={{ backgroundColor: colors.textSecondary }}></div>
+            <span className="font-light" style={{ color: colors.text }}>Name Surname</span>
             <div className="relative">
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="text-[#94A3B8] hover:text-[#22C55E] transition-colors w-6 h-6 flex items-center justify-center"
+                className="transition-colors w-8 h-8 rounded-lg flex items-center justify-center"
+                style={{ backgroundColor: colors.surface }}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accent}
+                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.surface}
               >
-                <ArrowDropDownIcon sx={{ fontSize: 18 }} />
+                <ArrowDropDownIcon 
+                  key={darkMode ? 'dark' : 'light'}
+                  style={{ fontSize: 18, color: colors.text }} 
+                />
               </button>
 
               {/* Context Menu */}
               {isMenuOpen && (
-                <div className="absolute right-0 top-full mt-2 w-56 bg-[#0F172A] rounded-xl shadow-lg overflow-hidden z-50">
+                <div className="absolute right-0 top-full mt-2 w-56 rounded-xl shadow-lg overflow-hidden z-50" style={{ backgroundColor: colors.surface }}>
                   <button
                     onClick={() => {
                       setIsMenuOpen(false);
                       navigate("/settings");
                     }}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-[#F1F5F9] hover:bg-[#1E293B] hover:text-[#22C55E] transition-colors font-light"
+                    className="w-full flex items-center gap-3 px-4 py-3 transition-colors font-light"
+                    style={{ color: colors.text, backgroundColor: 'transparent' }}
+                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = colors.hover; e.currentTarget.style.color = colors.accent; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = colors.text; }}
                   >
-                    <SettingsIcon sx={{ fontSize: 20 }} />
+                    <SettingsIcon sx={{ fontSize: 20, color: 'inherit' }} />
                     Account Settings
                   </button>
                   <button
@@ -337,9 +352,12 @@ const Portfolio = () => {
                       localStorage.removeItem("authToken");
                       window.location.reload();
                     }}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-[#F1F5F9] hover:bg-[#1E293B] hover:text-[#22C55E] transition-colors font-light"
+                    className="w-full flex items-center gap-3 px-4 py-3 transition-colors font-light"
+                    style={{ color: colors.text, backgroundColor: 'transparent' }}
+                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = colors.hover; e.currentTarget.style.color = colors.accent; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = colors.text; }}
                   >
-                    <LogoutIcon sx={{ fontSize: 20 }} />
+                    <LogoutIcon sx={{ fontSize: 20, color: 'inherit' }} />
                     Logout
                   </button>
                 </div>
@@ -355,7 +373,14 @@ const Portfolio = () => {
           <select
             value={selectedExchange}
             onChange={(e) => setSelectedExchange(e.target.value)}
-            className="bg-[#1E293B] text-[#F1F5F9] px-4 py-3 rounded-xl border border-[#334155] focus:border-[#22C55E] focus:outline-none"
+            className="px-4 py-3 rounded-xl focus:outline-none"
+            style={{ 
+              backgroundColor: colors.surface, 
+              color: colors.text,
+              border: `1px solid ${colors.border}`,
+            }}
+            onFocus={(e) => e.currentTarget.style.borderColor = colors.accent}
+            onBlur={(e) => e.currentTarget.style.borderColor = colors.border}
           >
             <option value="Binance">Binance</option>
             <option value="Binance Testnet">Binance Testnet</option>
@@ -363,9 +388,9 @@ const Portfolio = () => {
         </div>
 
         {/* Current Balance Section */}
-        <div className="bg-[#1E293B] rounded-2xl p-8 mb-6">
+        <div className="rounded-2xl p-8 mb-6" style={{ backgroundColor: colors.surface }}>
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-light text-[#F1F5F9]">
+            <h2 className="text-xl font-light" style={{ color: colors.text }}>
               Current Balance
             </h2>
             <div className="flex gap-2">
@@ -373,11 +398,21 @@ const Portfolio = () => {
                 <button
                   key={curr}
                   onClick={() => setCurrency(curr)}
-                  className={`px-4 py-2 rounded-lg transition-colors ${
-                    currency === curr
-                      ? "bg-[#22C55E] text-white"
-                      : "bg-[#0F172A] text-[#94A3B8] hover:bg-[#334155]"
-                  }`}
+                  className="px-4 py-2 rounded-lg transition-colors"
+                  style={{
+                    backgroundColor: currency === curr ? colors.accent : colors.background,
+                    color: currency === curr ? 'white' : colors.textSecondary
+                  }}
+                  onMouseEnter={(e) => {
+                    if (currency !== curr) {
+                      e.currentTarget.style.backgroundColor = colors.surfaceLight;
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (currency !== curr) {
+                      e.currentTarget.style.backgroundColor = colors.background;
+                    }
+                  }}
                 >
                   {curr}
                 </button>
@@ -386,18 +421,19 @@ const Portfolio = () => {
           </div>
 
           {loading ? (
-            <div className="text-center py-8 text-[#94A3B8]">
+            <div className="text-center py-8" style={{ color: colors.textSecondary }}>
               Loading balance...
             </div>
           ) : (
             <>
-              <div className="text-5xl font-light text-[#F1F5F9] mb-4">
+              <div className="text-5xl font-light mb-4" style={{ color: colors.text }}>
                 {formatCurrency(totalValue)}
               </div>
               <div
-                className={`flex items-center gap-2 text-xl ${
-                  totalChangePercent >= 0 ? "text-green-400" : "text-red-400"
-                }`}
+                className="flex items-center gap-2 text-xl"
+                style={{
+                  color: totalChangePercent >= 0 ? colors.success : colors.error
+                }}
               >
                 {totalChangePercent >= 0 ? (
                   <TrendingUpIcon sx={{ fontSize: 24 }} />
@@ -415,25 +451,28 @@ const Portfolio = () => {
         </div>
 
         {/* Assets Section */}
-        <div className="bg-[#1E293B] rounded-2xl p-6">
-          <h2 className="text-2xl font-light text-[#F1F5F9] mb-6">Assets</h2>
+        <div className="rounded-2xl p-6" style={{ backgroundColor: colors.surface }}>
+          <h2 className="text-2xl font-light mb-6" style={{ color: colors.text }}>Assets</h2>
 
           {loading ? (
-            <div className="text-center py-8 text-[#94A3B8]">
+            <div className="text-center py-8" style={{ color: colors.textSecondary }}>
               Loading assets...
             </div>
           ) : balances.length === 0 ? (
-            <div className="text-center py-8 text-[#94A3B8]">
+            <div className="text-center py-8" style={{ color: colors.textSecondary }}>
               No assets found
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-[#334155]">
+                  <tr style={{ borderBottom: `1px solid ${colors.border}` }}>
                     <th
-                      className="text-left px-4 py-4 text-[#94A3B8] font-normal text-sm cursor-pointer hover:text-[#F1F5F9] transition-colors"
+                      className="text-left px-4 py-4 font-normal text-sm cursor-pointer transition-colors"
+                      style={{ color: colors.textSecondary }}
                       onClick={() => handleSort("asset")}
+                      onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
+                      onMouseLeave={(e) => e.currentTarget.style.color = colors.textSecondary}
                     >
                       <div className="flex items-center gap-2">
                         Asset
@@ -446,8 +485,11 @@ const Portfolio = () => {
                       </div>
                     </th>
                     <th
-                      className="text-left px-4 py-4 text-[#94A3B8] font-normal text-sm cursor-pointer hover:text-[#F1F5F9] transition-colors"
+                      className="text-left px-4 py-4 font-normal text-sm cursor-pointer transition-colors"
+                      style={{ color: colors.textSecondary }}
                       onClick={() => handleSort("amount")}
+                      onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
+                      onMouseLeave={(e) => e.currentTarget.style.color = colors.textSecondary}
                     >
                       <div className="flex items-center gap-2">
                         Amount
@@ -460,8 +502,11 @@ const Portfolio = () => {
                       </div>
                     </th>
                     <th
-                      className="text-left px-4 py-4 text-[#94A3B8] font-normal text-sm cursor-pointer hover:text-[#F1F5F9] transition-colors"
+                      className="text-left px-4 py-4 font-normal text-sm cursor-pointer transition-colors"
+                      style={{ color: colors.textSecondary }}
                       onClick={() => handleSort("price")}
+                      onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
+                      onMouseLeave={(e) => e.currentTarget.style.color = colors.textSecondary}
                     >
                       <div className="flex items-center gap-2">
                         Price
@@ -474,8 +519,11 @@ const Portfolio = () => {
                       </div>
                     </th>
                     <th
-                      className="text-left px-4 py-4 text-[#94A3B8] font-normal text-sm cursor-pointer hover:text-[#F1F5F9] transition-colors"
+                      className="text-left px-4 py-4 font-normal text-sm cursor-pointer transition-colors"
+                      style={{ color: colors.textSecondary }}
                       onClick={() => handleSort("value")}
+                      onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
+                      onMouseLeave={(e) => e.currentTarget.style.color = colors.textSecondary}
                     >
                       <div className="flex items-center gap-2">
                         Value
@@ -488,8 +536,11 @@ const Portfolio = () => {
                       </div>
                     </th>
                     <th
-                      className="text-left px-4 py-4 text-[#94A3B8] font-normal text-sm cursor-pointer hover:text-[#F1F5F9] transition-colors"
+                      className="text-left px-4 py-4 font-normal text-sm cursor-pointer transition-colors"
+                      style={{ color: colors.textSecondary }}
                       onClick={() => handleSort("performance")}
+                      onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
+                      onMouseLeave={(e) => e.currentTarget.style.color = colors.textSecondary}
                     >
                       <div className="flex items-center gap-2">
                         Performance
@@ -507,34 +558,36 @@ const Portfolio = () => {
                   {sortedBalances.map((asset) => (
                     <tr
                       key={asset.asset}
-                      className="border-b border-[#334155] hover:bg-[#0F172A] transition-colors"
+                      className="transition-colors"
+                      style={{ borderBottom: `1px solid ${colors.border}` }}
+                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.background}
+                      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                     >
                       <td className="px-4 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-[#22C55E] rounded-full flex items-center justify-center text-white font-normal">
+                          <div className="w-10 h-10 rounded-full flex items-center justify-center font-normal" style={{ backgroundColor: colors.accent, color: 'white' }}>
                             {asset.asset.substring(0, 2)}
                           </div>
-                          <span className="text-[#F1F5F9] font-normal">
+                          <span className="font-normal" style={{ color: colors.text }}>
                             {asset.asset}
                           </span>
                         </div>
                       </td>
-                      <td className="px-4 py-4 text-[#F1F5F9]">
+                      <td className="px-4 py-4" style={{ color: colors.text }}>
                         {asset.amount.toFixed(6)}
                       </td>
-                      <td className="px-4 py-4 text-[#F1F5F9]">
+                      <td className="px-4 py-4" style={{ color: colors.text }}>
                         {formatCurrency(asset.price)}
                       </td>
-                      <td className="px-4 py-4 text-[#F1F5F9] font-normal">
+                      <td className="px-4 py-4 font-normal" style={{ color: colors.text }}>
                         {formatCurrency(asset.value)}
                       </td>
                       <td className="px-4 py-4">
                         <div
-                          className={`flex items-center gap-1 ${
-                            asset.change24h >= 0
-                              ? "text-green-400"
-                              : "text-red-400"
-                          }`}
+                          className="flex items-center gap-1"
+                          style={{
+                            color: asset.change24h >= 0 ? colors.success : colors.error
+                          }}
                         >
                           {asset.change24h >= 0 ? (
                             <TrendingUpIcon sx={{ fontSize: 18 }} />

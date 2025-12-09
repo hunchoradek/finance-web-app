@@ -7,6 +7,8 @@ import SettingsIcon from "@mui/icons-material/Settings";
 import LogoutIcon from "@mui/icons-material/Logout";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 import TrendingDownIcon from "@mui/icons-material/TrendingDown";
+import { useThemedStyles } from "../hooks/useThemedStyles";
+import { useTheme } from "../contexts/ThemeContext";
 
 interface AssetData {
   asset: string;
@@ -35,6 +37,8 @@ const Dashboard = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
+  const { colors } = useThemedStyles();
+  const { darkMode } = useTheme();
   const [portfolioData, setPortfolioData] = useState({
     binance: 0,
     testnet: 0,
@@ -278,45 +282,59 @@ const Dashboard = () => {
     <div className="px-8 max-w-full overflow-x-hidden">
       {/* Header with search and profile */}
       <div className="flex items-center justify-between mb-8 px-8 pt-8">
-        <h1 className="text-3xl font-light text-[#F1F5F9] flex items-center gap-3">
-          <HomeIcon sx={{ fontSize: 32 }} />
+        <h1 className="text-3xl font-light flex items-center gap-3" style={{ color: colors.text }}>
+          <HomeIcon sx={{ fontSize: 32, color: colors.text }} />
           Dashboard
         </h1>
         <div className="flex items-center gap-4">
           {/* Search button */}
-          <button className="w-12 h-12 bg-[#1E293B] rounded-xl flex items-center justify-center hover:bg-[#22C55E] transition-colors group">
-            <SearchIcon
-              sx={{ fontSize: 24 }}
-              className="text-[#F1F5F9] group-hover:text-white"
-            />
+          <button 
+            className="w-12 h-12 rounded-xl flex items-center justify-center transition-colors"
+            style={{ backgroundColor: colors.surface }}
+            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accent}
+            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.surface}
+          >
+            <SearchIcon sx={{ fontSize: 24, color: colors.text }} />
           </button>
           {/* Profile */}
-          <div className="flex items-center gap-3 bg-[#1E293B] px-4 py-2 rounded-xl">
-            <div className="w-10 h-10 bg-[#94A3B8] rounded-full"></div>
-            <span className="text-[#F1F5F9] font-light">Name Surname</span>
+          <div className="flex items-center gap-3 px-4 py-2 rounded-xl" style={{ backgroundColor: colors.surface }}>
+            <div className="w-10 h-10 rounded-full" style={{ backgroundColor: colors.textSecondary }}></div>
+            <span className="font-light" style={{ color: colors.text }}>Name Surname</span>
             <div className="relative">
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="text-[#94A3B8] hover:text-[#22C55E] transition-colors w-6 h-6 flex items-center justify-center"
+                className="transition-colors w-8 h-8 rounded-lg flex items-center justify-center"
+                style={{ backgroundColor: colors.surface }}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accent}
+                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.surface}
               >
-                <ArrowDropDownIcon sx={{ fontSize: 18 }} />
+                <ArrowDropDownIcon 
+                  key={darkMode ? 'dark' : 'light'}
+                  style={{ fontSize: 18, color: colors.text }} 
+                />
               </button>
 
               {/* Context Menu */}
               {isMenuOpen && (
-                <div className="absolute right-0 top-full mt-2 w-56 bg-[#0F172A] rounded-xl shadow-lg overflow-hidden z-50">
+                <div className="absolute right-0 top-full mt-2 w-56 rounded-xl shadow-lg overflow-hidden z-50" style={{ backgroundColor: colors.surface }}>
                   <button
                     onClick={handleAccountSettings}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-[#F1F5F9] hover:bg-[#1E293B] hover:text-[#22C55E] transition-colors font-light"
+                    className="w-full flex items-center gap-3 px-4 py-3 transition-colors font-light"
+                    style={{ color: colors.text, backgroundColor: 'transparent' }}
+                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = colors.hover; e.currentTarget.style.color = colors.accent; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = colors.text; }}
                   >
-                    <SettingsIcon sx={{ fontSize: 20 }} />
+                    <SettingsIcon sx={{ fontSize: 20, color: 'inherit' }} />
                     Account Settings
                   </button>
                   <button
                     onClick={handleLogout}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-[#F1F5F9] hover:bg-[#1E293B] hover:text-[#22C55E] transition-colors font-light"
+                    className="w-full flex items-center gap-3 px-4 py-3 transition-colors font-light"
+                    style={{ color: colors.text, backgroundColor: 'transparent' }}
+                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = colors.hover; e.currentTarget.style.color = colors.accent; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = colors.text; }}
                   >
-                    <LogoutIcon sx={{ fontSize: 20 }} />
+                    <LogoutIcon sx={{ fontSize: 20, color: 'inherit' }} />
                     Logout
                   </button>
                 </div>
@@ -329,37 +347,37 @@ const Dashboard = () => {
       {/* Grid layout for panels */}
       <div className="grid grid-cols-2 gap-3 auto-rows-fr">
         {/* Overview Panel */}
-        <div className="bg-[#1E293B] rounded-2xl p-4 flex flex-col">
-          <h2 className="text-lg font-normal text-[#F1F5F9] mb-3">
+        <div className="rounded-2xl p-4 flex flex-col" style={{ backgroundColor: colors.surface }}>
+          <h2 className="text-lg font-normal mb-3" style={{ color: colors.text }}>
             Portfolio Overview
           </h2>
           {loading ? (
             <div className="flex-1 flex items-center justify-center">
-              <p className="text-[#94A3B8]">Loading...</p>
+              <p style={{ color: colors.textSecondary }}>Loading...</p>
             </div>
           ) : (
             <div className="space-y-1.5 flex-1 flex flex-col justify-center">
-              <div className="flex justify-between items-center py-1.5 border-b border-[#0F172A]">
-                <span className="text-[#F1F5F9] font-light text-sm">
+              <div className="flex justify-between items-center py-1.5 border-b" style={{ borderColor: colors.border }}>
+                <span className="font-light text-sm" style={{ color: colors.text }}>
                   Binance
                 </span>
-                <span className="text-[#F1F5F9] font-light text-sm">
+                <span className="font-light text-sm" style={{ color: colors.text }}>
                   {formatCurrency(portfolioData.binance)}
                 </span>
               </div>
-              <div className="flex justify-between items-center py-1.5 border-b border-[#0F172A]">
-                <span className="text-[#F1F5F9] font-light text-sm">
+              <div className="flex justify-between items-center py-1.5 border-b" style={{ borderColor: colors.border }}>
+                <span className="font-light text-sm" style={{ color: colors.text }}>
                   Binance Testnet
                 </span>
-                <span className="text-[#F1F5F9] font-light text-sm">
+                <span className="font-light text-sm" style={{ color: colors.text }}>
                   {formatCurrency(portfolioData.testnet)}
                 </span>
               </div>
               <div className="flex justify-between items-center py-1.5 pt-2">
-                <span className="text-[#F1F5F9] font-normal text-sm">
+                <span className="font-normal text-sm" style={{ color: colors.text }}>
                   Total:
                 </span>
-                <span className="text-[#22C55E] font-normal text-lg">
+                <span className="font-normal text-lg" style={{ color: colors.accent }}>
                   {formatCurrency(portfolioData.total)}
                 </span>
               </div>
@@ -368,27 +386,28 @@ const Dashboard = () => {
         </div>
 
         {/* Top Assets Panel */}
-        <div className="bg-[#1E293B] rounded-2xl p-4 flex flex-col">
-          <h2 className="text-lg font-normal text-[#F1F5F9] mb-3">
+        <div className="rounded-2xl p-4 flex flex-col" style={{ backgroundColor: colors.surface }}>
+          <h2 className="text-lg font-normal mb-3" style={{ color: colors.text }}>
             Top Assets
           </h2>
           {loading ? (
             <div className="flex-1 flex items-center justify-center">
-              <p className="text-[#94A3B8]">Loading...</p>
+              <p style={{ color: colors.textSecondary }}>Loading...</p>
             </div>
           ) : topAssets.length === 0 ? (
             <div className="flex-1 flex items-center justify-center">
-              <p className="text-[#94A3B8]">No assets found</p>
+              <p style={{ color: colors.textSecondary }}>No assets found</p>
             </div>
           ) : (
             <div className="space-y-2 flex-1 flex flex-col justify-center">
               {topAssets.map((asset, idx) => (
                 <div
                   key={idx}
-                  className="flex justify-between items-center py-2 border-b border-[#0F172A] last:border-0"
+                  className="flex justify-between items-center py-2 border-b last:border-0"
+                  style={{ borderColor: colors.border }}
                 >
                   <div className="flex items-center gap-2 flex-1 min-w-0">
-                    <div className="w-9 h-9 bg-[#22C55E] rounded-full flex items-center justify-center text-white font-normal text-sm relative">
+                    <div className="w-9 h-9 rounded-full flex items-center justify-center text-white font-normal text-sm relative" style={{ backgroundColor: colors.accent }}>
                       {asset.asset.substring(0, 2)}
                       <div
                         className={`absolute -top-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold ${
@@ -401,22 +420,21 @@ const Dashboard = () => {
                       </div>
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[#F1F5F9] font-normal text-sm">
+                      <p className="font-normal text-sm" style={{ color: colors.text }}>
                         {asset.asset}
                       </p>
-                      <p className="text-[#94A3B8] text-xs">
+                      <p className="text-xs" style={{ color: colors.textSecondary }}>
                         {asset.amount.toFixed(6)}
                       </p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-[#F1F5F9] font-normal text-sm">
+                    <p className="font-normal text-sm" style={{ color: colors.text }}>
                       {formatCurrency(asset.value)}
                     </p>
                     <p
-                      className={`text-xs flex items-center gap-1 justify-end ${
-                        asset.change24h >= 0 ? "text-green-400" : "text-red-400"
-                      }`}
+                      className="text-xs flex items-center gap-1 justify-end"
+                      style={{ color: asset.change24h >= 0 ? "#10B981" : "#EF4444" }}
                     >
                       {asset.change24h >= 0 ? (
                         <TrendingUpIcon sx={{ fontSize: 12 }} />
@@ -434,64 +452,60 @@ const Dashboard = () => {
         </div>
 
         {/* 24h Performance Panel */}
-        <div className="bg-[#1E293B] rounded-2xl p-4 flex flex-col">
-          <h2 className="text-lg font-normal text-[#F1F5F9] mb-3">
+        <div className="rounded-2xl p-4 flex flex-col" style={{ backgroundColor: colors.surface }}>
+          <h2 className="text-lg font-normal mb-3" style={{ color: colors.text }}>
             24h Performance
           </h2>
           {loading ? (
             <div className="flex-1 flex items-center justify-center">
-              <p className="text-[#94A3B8]">Loading...</p>
+              <p style={{ color: colors.textSecondary }}>Loading...</p>
             </div>
           ) : (
             <div className="flex-1 flex flex-col justify-center">
               <div className="text-center mb-3">
-                <p className="text-[#94A3B8] font-light text-xs mb-2">
+                <p className="font-light text-xs mb-2" style={{ color: colors.textSecondary }}>
                   Total Portfolio Change
                 </p>
                 <div className="flex items-center justify-center gap-2 mb-1">
                   {totalChange24h >= 0 ? (
                     <TrendingUpIcon
-                      sx={{ fontSize: 28 }}
-                      className="text-green-400"
+                      sx={{ fontSize: 28, color: "#10B981" }}
                     />
                   ) : (
                     <TrendingDownIcon
-                      sx={{ fontSize: 28 }}
-                      className="text-red-400"
+                      sx={{ fontSize: 28, color: "#EF4444" }}
                     />
                   )}
                   <p
-                    className={`text-3xl font-light ${
-                      totalChange24h >= 0 ? "text-[#22C55E]" : "text-[#EF4444]"
-                    }`}
+                    className="text-3xl font-light"
+                    style={{ color: totalChange24h >= 0 ? colors.accent : "#EF4444" }}
                   >
                     {totalChange24h >= 0 ? "+" : ""}
                     {totalChange24h.toFixed(2)}%
                   </p>
                 </div>
-                <p className="text-[#94A3B8] text-xs">
+                <p className="text-xs" style={{ color: colors.textSecondary }}>
                   {totalChange24h >= 0 ? "GAIN" : "LOSS"}
                 </p>
               </div>
-              <div className="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-[#0F172A]">
+              <div className="grid grid-cols-2 gap-2 mt-2 pt-2 border-t" style={{ borderColor: colors.border }}>
                 <div className="text-center">
-                  <p className="text-[#94A3B8] text-xs mb-1">Portfolio Value</p>
-                  <p className="text-[#F1F5F9] font-normal text-sm">
+                  <p className="text-xs mb-1" style={{ color: colors.textSecondary }}>Portfolio Value</p>
+                  <p className="font-normal text-sm" style={{ color: colors.text }}>
                     {formatCurrency(portfolioData.total)}
                   </p>
                 </div>
                 <div className="text-center">
-                  <p className="text-[#94A3B8] text-xs mb-1">Top Asset</p>
-                  <p className="text-[#F1F5F9] font-normal text-sm">
+                  <p className="text-xs mb-1" style={{ color: colors.textSecondary }}>Top Asset</p>
+                  <p className="font-normal text-sm" style={{ color: colors.text }}>
                     {topAssets.length > 0 ? topAssets[0].asset : "N/A"}
                   </p>
                 </div>
                 <div className="text-center">
-                  <p className="text-[#94A3B8] text-xs mb-1">24h Change ($)</p>
+                  <p className="text-xs mb-1" style={{ color: colors.textSecondary }}>24h Change ($)</p>
                   <p
-                    className={`font-normal text-sm ${
-                      totalChange24h >= 0 ? "text-[#22C55E]" : "text-[#EF4444]"
-                    }`}
+                    className="font-normal text-sm"
+                    style={{ color: totalChange24h >= 0 ? colors.accent : "#EF4444" }}
                   >
                     {totalChange24h >= 0 ? "+" : ""}
                     {formatCurrency(
@@ -500,8 +514,8 @@ const Dashboard = () => {
                   </p>
                 </div>
                 <div className="text-center">
-                  <p className="text-[#94A3B8] text-xs mb-1">Assets Count</p>
-                  <p className="text-[#F1F5F9] font-normal text-sm">
+                  <p className="text-xs mb-1" style={{ color: colors.textSecondary }}>Assets Count</p>
+                  <p className="font-normal text-sm" style={{ color: colors.text }}>
                     {topAssets.length}
                   </p>
                 </div>
@@ -511,25 +525,28 @@ const Dashboard = () => {
         </div>
 
         {/* Latest Transactions Panel */}
-        <div className="bg-[#1E293B] rounded-2xl p-4 flex flex-col">
+        <div className="rounded-2xl p-4 flex flex-col" style={{ backgroundColor: colors.surface }}>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-normal text-[#F1F5F9]">
+            <h2 className="text-lg font-normal" style={{ color: colors.text }}>
               Recent Transactions
             </h2>
             <button
               onClick={() => navigate("/transactions")}
-              className="text-[#22C55E] hover:text-[#16A34A] text-sm transition-colors"
+              className="text-sm transition-colors px-3 py-1 rounded-lg"
+              style={{ color: colors.accent, backgroundColor: 'transparent' }}
+              onMouseEnter={(e) => { e.currentTarget.style.color = colors.accentHover; e.currentTarget.style.backgroundColor = colors.hover; }}
+              onMouseLeave={(e) => { e.currentTarget.style.color = colors.accent; e.currentTarget.style.backgroundColor = 'transparent'; }}
             >
               View All →
             </button>
           </div>
           {loading ? (
             <div className="flex-1 flex items-center justify-center">
-              <p className="text-[#94A3B8]">Loading...</p>
+              <p style={{ color: colors.textSecondary }}>Loading...</p>
             </div>
           ) : recentTransactions.length === 0 ? (
             <div className="flex-1 flex items-center justify-center">
-              <p className="text-[#94A3B8]">No transactions found</p>
+              <p style={{ color: colors.textSecondary }}>No transactions found</p>
             </div>
           ) : (
             <div className="space-y-2 flex-1 flex flex-col justify-center">
@@ -544,24 +561,24 @@ const Dashboard = () => {
                 return (
                   <div
                     key={idx}
-                    className="flex items-center justify-between py-1 border-b border-[#0F172A] last:border-0"
+                    className="flex items-center justify-between py-1 border-b last:border-0"
+                    style={{ borderColor: colors.border }}
                   >
                     <span
-                      className={`font-normal w-12 text-sm ${
-                        tx.side === "BUY" ? "text-[#22C55E]" : "text-[#EF4444]"
-                      }`}
+                      className="font-normal w-12 text-sm"
+                      style={{ color: tx.side === "BUY" ? colors.accent : "#EF4444" }}
                     >
                       {tx.side}
                     </span>
-                    <span className="text-[#F1F5F9] font-light flex-1 text-sm">
+                    <span className="font-light flex-1 text-sm" style={{ color: colors.text }}>
                       {parseFloat(tx.executedQty).toFixed(4)}{" "}
                       {getAssetFromSymbol(tx.symbol)}
                     </span>
                     <div className="text-right">
-                      <p className="text-[#F1F5F9] font-light text-sm">
+                      <p className="font-light text-sm" style={{ color: colors.text }}>
                         {formatCurrency(total)}
                       </p>
-                      <p className="text-[#94A3B8] text-xs">
+                      <p className="text-xs" style={{ color: colors.textSecondary }}>
                         {formatDate(tx.time)}
                       </p>
                     </div>

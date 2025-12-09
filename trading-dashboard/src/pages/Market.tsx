@@ -15,6 +15,8 @@ import SearchIcon from "@mui/icons-material/Search";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import SettingsIcon from "@mui/icons-material/Settings";
 import LogoutIcon from "@mui/icons-material/Logout";
+import { useThemedStyles } from "../hooks/useThemedStyles";
+import { useTheme } from "../contexts/ThemeContext";
 
 interface PriceData {
   symbol: string;
@@ -61,6 +63,8 @@ const Market = () => {
   >(["BTCUSDT", "ETHEUR", "BNBUSDT", "ADAUSDT", "SOLUSDT", "XRPUSDT"]);
 
   const navigate = useNavigate();
+  const { colors } = useThemedStyles();
+  const { darkMode } = useTheme();
 
   const handleAccountSettings = () => {
     setIsMenuOpen(false);
@@ -364,45 +368,59 @@ const Market = () => {
     <div className="px-8 max-w-full overflow-x-hidden">
       {/* Header */}
       <div className="flex items-center justify-between mb-8 px-8 pt-8">
-        <h1 className="text-3xl font-light text-[#F1F5F9] flex items-center gap-3">
+        <h1 className="text-3xl font-light flex items-center gap-3" style={{ color: colors.text }}>
           <ShowChartIcon sx={{ fontSize: 32 }} />
           Market Data
         </h1>
         <div className="flex items-center gap-4">
           {/* Search button */}
-          <button className="w-12 h-12 bg-[#1E293B] rounded-xl flex items-center justify-center hover:bg-[#22C55E] transition-colors group">
-            <SearchIcon
-              sx={{ fontSize: 24 }}
-              className="text-[#F1F5F9] group-hover:text-white"
-            />
+          <button 
+            className="w-12 h-12 rounded-xl flex items-center justify-center transition-colors"
+            style={{ backgroundColor: colors.surface }}
+            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accent}
+            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.surface}
+          >
+            <SearchIcon sx={{ fontSize: 24, color: colors.text }} />
           </button>
           {/* Profile */}
-          <div className="flex items-center gap-3 bg-[#1E293B] px-4 py-2 rounded-xl">
-            <div className="w-10 h-10 bg-[#94A3B8] rounded-full"></div>
-            <span className="text-[#F1F5F9] font-light">Name Surname</span>
+          <div className="flex items-center gap-3 px-4 py-2 rounded-xl" style={{ backgroundColor: colors.surface }}>
+            <div className="w-10 h-10 rounded-full" style={{ backgroundColor: colors.textSecondary }}></div>
+            <span className="font-light" style={{ color: colors.text }}>Name Surname</span>
             <div className="relative">
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="text-[#94A3B8] hover:text-[#22C55E] transition-colors w-6 h-6 flex items-center justify-center"
+                className="transition-colors w-8 h-8 rounded-lg flex items-center justify-center"
+                style={{ backgroundColor: colors.surface }}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accent}
+                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.surface}
               >
-                <ArrowDropDownIcon sx={{ fontSize: 18 }} />
+                <ArrowDropDownIcon 
+                  key={darkMode ? 'dark' : 'light'}
+                  style={{ fontSize: 18, color: colors.text }} 
+                />
               </button>
 
               {/* Context Menu */}
               {isMenuOpen && (
-                <div className="absolute right-0 top-full mt-2 w-56 bg-[#0F172A] rounded-xl shadow-lg overflow-hidden z-50">
+                <div className="absolute right-0 top-full mt-2 w-56 rounded-xl shadow-lg overflow-hidden z-50" style={{ backgroundColor: colors.surface }}>
                   <button
                     onClick={handleAccountSettings}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-[#F1F5F9] hover:bg-[#1E293B] hover:text-[#22C55E] transition-colors font-light"
+                    className="w-full flex items-center gap-3 px-4 py-3 transition-colors font-light"
+                    style={{ color: colors.text, backgroundColor: 'transparent' }}
+                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = colors.hover; e.currentTarget.style.color = colors.accent; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = colors.text; }}
                   >
-                    <SettingsIcon sx={{ fontSize: 20 }} />
+                    <SettingsIcon sx={{ fontSize: 20, color: 'inherit' }} />
                     Account Settings
                   </button>
                   <button
                     onClick={handleLogout}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-[#F1F5F9] hover:bg-[#1E293B] hover:text-[#22C55E] transition-colors font-light"
+                    className="w-full flex items-center gap-3 px-4 py-3 transition-colors font-light"
+                    style={{ color: colors.text, backgroundColor: 'transparent' }}
+                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = colors.hover; e.currentTarget.style.color = colors.accent; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = colors.text; }}
                   >
-                    <LogoutIcon sx={{ fontSize: 20 }} />
+                    <LogoutIcon sx={{ fontSize: 20, color: 'inherit' }} />
                     Logout
                   </button>
                 </div>
@@ -413,16 +431,16 @@ const Market = () => {
       </div>
 
       {/* Chart Section */}
-      <div className="bg-[#1E293B] rounded-2xl p-6 mb-6">
+      <div className="rounded-2xl p-6 mb-6" style={{ backgroundColor: colors.surface }}>
         <div className="flex items-start justify-between mb-4">
           {/* Current Pair Display */}
           <div>
-            <h2 className="text-2xl font-normal text-[#F1F5F9]">
+            <h2 className="text-2xl font-normal" style={{ color: colors.text }}>
               {selectedPair}
             </h2>
-            <p className="text-[#94A3B8] text-sm mt-1 font-light">
+            <p className="text-sm mt-1 font-light" style={{ color: colors.textSecondary }}>
               Current Price:{" "}
-              <span className="text-[#22C55E] font-normal">
+              <span className="font-normal" style={{ color: colors.accent }}>
                 $
                 {currentPrice
                   ? parseFloat(currentPrice).toLocaleString(undefined, {
@@ -435,12 +453,13 @@ const Market = () => {
           </div>
 
           {/* Exchange Selector */}
-          <div className="flex items-center gap-2 bg-[#0F172A] px-3 py-2 rounded-lg">
-            <span className="text-[#94A3B8] text-xs font-light">API</span>
+          <div className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ backgroundColor: colors.background }}>
+            <span className="text-xs font-light" style={{ color: colors.textSecondary }}>API</span>
             <select
               value={selectedExchange}
               onChange={(e) => setSelectedExchange(e.target.value)}
-              className="bg-transparent text-[#F1F5F9] text-sm focus:outline-none font-light cursor-pointer"
+              className="bg-transparent text-sm focus:outline-none font-light cursor-pointer"
+              style={{ color: colors.text }}
             >
               <option value="Binance">Binance</option>
               <option value="Testnet">Testnet</option>
@@ -454,11 +473,21 @@ const Market = () => {
             <button
               key={tf}
               onClick={() => setTimeframe(tf)}
-              className={`px-3 py-1 rounded text-sm font-light transition-colors ${
-                timeframe === tf
-                  ? "bg-[#22C55E] text-white"
-                  : "bg-[#0F172A] text-[#94A3B8] hover:text-[#F1F5F9]"
-              }`}
+              className="px-3 py-1 rounded text-sm font-light transition-colors"
+              style={{
+                backgroundColor: timeframe === tf ? colors.accent : colors.background,
+                color: timeframe === tf ? 'white' : colors.textSecondary
+              }}
+              onMouseEnter={(e) => {
+                if (timeframe !== tf) {
+                  e.currentTarget.style.color = colors.text;
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (timeframe !== tf) {
+                  e.currentTarget.style.color = colors.textSecondary;
+                }
+              }}
             >
               {tf}
             </button>
@@ -496,8 +525,8 @@ const Market = () => {
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "#0F172A",
-                  border: "1px solid #1E293B",
+                  backgroundColor: colors.background,
+                  border: `1px solid ${colors.surface}`,
                   borderRadius: "8px",
                   padding: "10px 14px",
                 }}
@@ -513,13 +542,13 @@ const Market = () => {
                     const isGreen = entry.close >= entry.open;
                     return [
                       <div key="tooltip" className="space-y-2">
-                        <div className="text-[#F1F5F9] font-normal text-sm border-b border-[#1E293B] pb-2">
+                        <div className="font-normal text-sm pb-2" style={{ color: colors.text, borderBottom: `1px solid ${colors.surface}` }}>
                           {entry.dateTime}
                         </div>
                         <div className="space-y-1 text-xs font-light">
                           <div className="flex justify-between gap-4">
-                            <span className="text-[#94A3B8]">Open:</span>
-                            <span className="text-[#F1F5F9] font-normal">
+                            <span style={{ color: colors.textSecondary }}>Open:</span>
+                            <span className="font-normal" style={{ color: colors.text }}>
                               $
                               {entry.open.toLocaleString(undefined, {
                                 minimumFractionDigits: 2,
@@ -528,8 +557,8 @@ const Market = () => {
                             </span>
                           </div>
                           <div className="flex justify-between gap-4">
-                            <span className="text-[#94A3B8]">High:</span>
-                            <span className="text-[#F1F5F9] font-normal">
+                            <span style={{ color: colors.textSecondary }}>High:</span>
+                            <span className="font-normal" style={{ color: colors.text }}>
                               $
                               {entry.high.toLocaleString(undefined, {
                                 minimumFractionDigits: 2,
@@ -538,8 +567,8 @@ const Market = () => {
                             </span>
                           </div>
                           <div className="flex justify-between gap-4">
-                            <span className="text-[#94A3B8]">Low:</span>
-                            <span className="text-[#F1F5F9] font-normal">
+                            <span style={{ color: colors.textSecondary }}>Low:</span>
+                            <span className="font-normal" style={{ color: colors.text }}>
                               $
                               {entry.low.toLocaleString(undefined, {
                                 minimumFractionDigits: 2,
@@ -547,12 +576,13 @@ const Market = () => {
                               })}
                             </span>
                           </div>
-                          <div className="flex justify-between gap-4 border-t border-[#1E293B] pt-1">
-                            <span className="text-[#94A3B8]">Close:</span>
+                          <div className="flex justify-between gap-4 pt-1" style={{ borderTop: `1px solid ${colors.surface}` }}>
+                            <span style={{ color: colors.textSecondary }}>Close:</span>
                             <span
-                              className={`font-normal ${
-                                isGreen ? "text-[#22C55E]" : "text-red-400"
-                              }`}
+                              className="font-normal"
+                              style={{
+                                color: isGreen ? colors.accent : colors.error
+                              }}
                             >
                               $
                               {entry.close.toLocaleString(undefined, {
@@ -672,11 +702,22 @@ const Market = () => {
             <button
               key={pair.symbol}
               onClick={() => setSelectedPair(pair.symbol)}
-              className={`px-6 py-3 rounded-xl font-light transition-all ${
-                selectedPair === pair.symbol
-                  ? "bg-[#22C55E] text-white shadow-lg shadow-[#22C55E]/30"
-                  : "bg-[#1E293B] text-[#F1F5F9] hover:bg-[#22C55E]/20"
-              }`}
+              className="px-6 py-3 rounded-xl font-light transition-all"
+              style={{
+                backgroundColor: selectedPair === pair.symbol ? colors.accent : colors.surface,
+                color: selectedPair === pair.symbol ? 'white' : colors.text,
+                boxShadow: selectedPair === pair.symbol ? `0 10px 25px ${colors.accent}30` : 'none'
+              }}
+              onMouseEnter={(e) => {
+                if (selectedPair !== pair.symbol) {
+                  e.currentTarget.style.backgroundColor = `${colors.accent}20`;
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (selectedPair !== pair.symbol) {
+                  e.currentTarget.style.backgroundColor = colors.surface;
+                }
+              }}
             >
               {pair.label}
             </button>
@@ -686,7 +727,10 @@ const Market = () => {
         {/* Right side - Settings button */}
         <button
           onClick={() => setShowSettingsModal(true)}
-          className="p-3 px-5 bg-[#1E293B] text-[#F1F5F9] rounded-xl hover:bg-[#22C55E]/20 transition-all flex items-center gap-2"
+          className="p-3 px-5 rounded-xl transition-all flex items-center gap-2"
+          style={{ backgroundColor: colors.surface, color: colors.text }}
+          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = `${colors.accent}20`}
+          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.surface}
         >
           <SettingsIcon sx={{ fontSize: 20 }} />
           <span className="font-light">Settings</span>
@@ -696,21 +740,24 @@ const Market = () => {
       {/* Settings Modal */}
       {showSettingsModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-[#1E293B] rounded-2xl p-6 max-w-2xl w-full mx-4 border border-[#0F172A]">
+          <div className="rounded-2xl p-6 max-w-2xl w-full mx-4" style={{ backgroundColor: colors.surface, border: `1px solid ${colors.background}` }}>
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-normal text-[#F1F5F9]">
+              <h2 className="text-2xl font-normal" style={{ color: colors.text }}>
                 Customize Pairs
               </h2>
               <button
                 onClick={() => setShowSettingsModal(false)}
-                className="text-[#94A3B8] hover:text-[#F1F5F9] text-2xl"
+                className="text-2xl"
+                style={{ color: colors.textSecondary }}
+                onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
+                onMouseLeave={(e) => e.currentTarget.style.color = colors.textSecondary}
               >
                 ×
               </button>
             </div>
 
             <div className="space-y-4">
-              <p className="text-[#94A3B8] font-light">
+              <p className="font-light" style={{ color: colors.textSecondary }}>
                 Select up to 6 trading pairs to display as quick access buttons
                 (currently {selectedPairsForButtons.length}/6 selected):
               </p>
@@ -724,16 +771,27 @@ const Market = () => {
                     <button
                       key={pair.symbol}
                       onClick={() => togglePairSelection(pair.symbol)}
-                      className={`px-4 py-3 rounded-xl transition-all text-left ${
-                        isSelected
-                          ? "bg-[#22C55E] text-white shadow-lg shadow-[#22C55E]/30"
-                          : "bg-[#0F172A] text-[#F1F5F9] hover:bg-[#22C55E]/20"
-                      }`}
+                      className="px-4 py-3 rounded-xl transition-all text-left"
+                      style={{
+                        backgroundColor: isSelected ? colors.accent : colors.background,
+                        color: isSelected ? 'white' : colors.text,
+                        boxShadow: isSelected ? `0 10px 25px ${colors.accent}30` : 'none'
+                      }}
+                      onMouseEnter={(e) => {
+                        if (!isSelected) {
+                          e.currentTarget.style.backgroundColor = `${colors.accent}20`;
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        if (!isSelected) {
+                          e.currentTarget.style.backgroundColor = colors.background;
+                        }
+                      }}
                     >
                       <div className="flex items-center justify-between">
                         <div>
                           <span className="font-normal">{pair.label}</span>
-                          <span className="text-xs text-[#94A3B8] ml-2 font-light">
+                          <span className="text-xs ml-2 font-light" style={{ color: isSelected ? 'rgba(255,255,255,0.8)' : colors.textSecondary }}>
                             {pair.symbol}
                           </span>
                         </div>
@@ -744,7 +802,7 @@ const Market = () => {
                 })}
               </div>
 
-              <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-[#0F172A]">
+              <div className="flex justify-end gap-3 mt-6 pt-4" style={{ borderTop: `1px solid ${colors.background}` }}>
                 <button
                   onClick={() => {
                     setShowSettingsModal(false);
@@ -754,13 +812,19 @@ const Market = () => {
                       setSelectedPairsForButtons(JSON.parse(saved));
                     }
                   }}
-                  className="px-6 py-2 bg-[#0F172A] text-[#F1F5F9] rounded-xl hover:bg-[#1E293B] transition-colors font-light"
+                  className="px-6 py-2 rounded-xl transition-colors font-light"
+                  style={{ backgroundColor: colors.background, color: colors.text }}
+                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.surface}
+                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.background}
                 >
                   Cancel
                 </button>
                 <button
                   onClick={saveSettings}
-                  className="px-6 py-2 bg-[#22C55E] text-white rounded-xl hover:bg-[#22C55E]/80 transition-colors font-light"
+                  className="px-6 py-2 rounded-xl transition-colors font-light"
+                  style={{ backgroundColor: colors.accent, color: 'white' }}
+                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = `${colors.accent}80`}
+                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.accent}
                 >
                   Save Changes
                 </button>
@@ -771,62 +835,74 @@ const Market = () => {
       )}
 
       {/* Price Table */}
-      <div className="bg-[#1E293B] rounded-2xl overflow-hidden max-w-4xl my-20 mx-auto">
-        <div className="px-6 py-4 border-b border-[#0F172A]">
-          <h3 className="text-xl font-normal text-[#F1F5F9]">
+      <div className="rounded-2xl overflow-hidden max-w-4xl my-20 mx-auto" style={{ backgroundColor: colors.surface }}>
+        <div className="px-6 py-4" style={{ borderBottom: `1px solid ${colors.background}` }}>
+          <h3 className="text-xl font-normal" style={{ color: colors.text }}>
             Market Overview
           </h3>
         </div>
         <table className="w-full">
           <thead>
-            <tr className="border-b border-[#0F172A] bg-[#0F172A]">
+            <tr style={{ borderBottom: `1px solid ${colors.background}`, backgroundColor: colors.background }}>
               <th
-                className="text-left p-5 text-[#94A3B8] font-normal text-base cursor-pointer hover:text-[#F1F5F9] transition-colors"
+                className="text-left p-5 font-normal text-base cursor-pointer transition-colors"
+                style={{ color: colors.textSecondary }}
                 onClick={() => handleSort("pair")}
+                onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
+                onMouseLeave={(e) => e.currentTarget.style.color = colors.textSecondary}
               >
                 <div className="flex items-center gap-2">
                   Pair
                   {sortConfig?.key === "pair" && (
-                    <span className="text-[#22C55E]">
+                    <span style={{ color: colors.accent }}>
                       {sortConfig.direction === "asc" ? "↑" : "↓"}
                     </span>
                   )}
                 </div>
               </th>
               <th
-                className="text-right p-5 text-[#94A3B8] font-normal text-base cursor-pointer hover:text-[#F1F5F9] transition-colors"
+                className="text-right p-5 font-normal text-base cursor-pointer transition-colors"
+                style={{ color: colors.textSecondary }}
                 onClick={() => handleSort("price")}
+                onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
+                onMouseLeave={(e) => e.currentTarget.style.color = colors.textSecondary}
               >
                 <div className="flex items-center justify-end gap-2">
                   Price
                   {sortConfig?.key === "price" && (
-                    <span className="text-[#22C55E]">
+                    <span style={{ color: colors.accent }}>
                       {sortConfig.direction === "asc" ? "↑" : "↓"}
                     </span>
                   )}
                 </div>
               </th>
               <th
-                className="text-right p-5 text-[#94A3B8] font-normal text-base cursor-pointer hover:text-[#F1F5F9] transition-colors"
+                className="text-right p-5 font-normal text-base cursor-pointer transition-colors"
+                style={{ color: colors.textSecondary }}
                 onClick={() => handleSort("change")}
+                onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
+                onMouseLeave={(e) => e.currentTarget.style.color = colors.textSecondary}
               >
                 <div className="flex items-center justify-end gap-2">
                   24h Change
                   {sortConfig?.key === "change" && (
-                    <span className="text-[#22C55E]">
+                    <span style={{ color: colors.accent }}>
                       {sortConfig.direction === "asc" ? "↑" : "↓"}
                     </span>
                   )}
                 </div>
               </th>
               <th
-                className="text-right p-5 text-[#94A3B8] font-normal text-base cursor-pointer hover:text-[#F1F5F9] transition-colors"
+                className="text-right p-5 font-normal text-base cursor-pointer transition-colors"
+                style={{ color: colors.textSecondary }}
                 onClick={() => handleSort("volume")}
+                onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
+                onMouseLeave={(e) => e.currentTarget.style.color = colors.textSecondary}
               >
                 <div className="flex items-center justify-end gap-2">
                   Volume
                   {sortConfig?.key === "volume" && (
-                    <span className="text-[#22C55E]">
+                    <span style={{ color: colors.accent }}>
                       {sortConfig.direction === "asc" ? "↑" : "↓"}
                     </span>
                   )}
@@ -849,33 +925,37 @@ const Market = () => {
               return (
                 <tr
                   key={index}
-                  className="border-b border-[#0F172A] hover:bg-[#0F172A] cursor-pointer transition-colors"
+                  className="cursor-pointer transition-colors"
+                  style={{ borderBottom: `1px solid ${colors.background}` }}
                   onClick={() => setSelectedPair(item.symbol)}
+                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.background}
+                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                 >
                   <td className="p-5">
                     <div className="flex items-center gap-2">
-                      <span className="text-[#F1F5F9] font-normal text-base">
+                      <span className="font-normal text-base" style={{ color: colors.text }}>
                         {item.symbol}
                       </span>
                     </div>
                   </td>
                   <td className="p-5 text-right">
-                    <span className="text-[#F1F5F9] font-normal text-base">
+                    <span className="font-normal text-base" style={{ color: colors.text }}>
                       ${formatPrice(item.price)}
                     </span>
                   </td>
                   <td className="p-5 text-right">
                     <span
-                      className={`font-normal text-base ${
-                        isPositive ? "text-[#22C55E]" : "text-red-400"
-                      }`}
+                      className="font-normal text-base"
+                      style={{
+                        color: isPositive ? colors.accent : colors.error
+                      }}
                     >
                       {isPositive ? "+" : ""}
                       {change24h}%
                     </span>
                   </td>
                   <td className="p-5 text-right">
-                    <span className="text-[#94A3B8] font-light text-base">
+                    <span className="font-light text-base" style={{ color: colors.textSecondary }}>
                       ${parseInt(volume).toLocaleString()}
                     </span>
                   </td>

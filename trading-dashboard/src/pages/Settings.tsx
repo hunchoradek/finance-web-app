@@ -1,7 +1,17 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
+import SearchIcon from "@mui/icons-material/Search";
+import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
+import SettingsIcon from "@mui/icons-material/Settings";
+import LogoutIcon from "@mui/icons-material/Logout";
+import { useThemedStyles } from "../hooks/useThemedStyles";
+import { useTheme } from "../contexts/ThemeContext";
 
 const Settings = () => {
+  const navigate = useNavigate();
+  const { colors } = useThemedStyles();
+  const { darkMode } = useTheme();
   const [testnetApiKey, setTestnetApiKey] = useState("");
   const [testnetSecretKey, setTestnetSecretKey] = useState("");
   const [binanceApiKey, setBinanceApiKey] = useState("");
@@ -13,6 +23,7 @@ const Settings = () => {
   const [messageType, setMessageType] = useState<"success" | "error">(
     "success"
   );
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
     // Load existing API keys
@@ -129,129 +140,262 @@ const Settings = () => {
   };
 
   return (
-    <div className="w-full">
-      <h1 className="text-3xl font-light text-[#F1F5F9] mb-8">API Settings</h1>
-
-      {/* Message */}
-      {message && (
-        <div
-          className={`mb-6 p-4 rounded-xl ${
-            messageType === "success"
-              ? "bg-[#22C55E] bg-opacity-20 text-[#22C55E]"
-              : "bg-[#EF4444] bg-opacity-20 text-[#EF4444]"
-          }`}
-        >
-          {message}
-        </div>
-      )}
-
-      {/* Testnet API Keys Section */}
-      <div className="bg-[#1E293B] rounded-2xl p-6 mb-6">
-        <h2 className="text-2xl font-light text-[#F1F5F9] mb-6">
-          Testnet API Keys
-        </h2>
-
-        <div className="space-y-4">
-          {/* Testnet API Key */}
-          <div>
-            <label className="block text-[#94A3B8] font-light mb-2">
-              API Key
-            </label>
-            <input
-              type="text"
-              value={testnetApiKey}
-              onChange={(e) => setTestnetApiKey(e.target.value)}
-              className="w-full bg-[#0F172A] text-[#F1F5F9] px-4 py-3 rounded-xl border-2 border-transparent focus:border-[#22C55E] outline-none transition-colors font-light"
-              placeholder="Enter your testnet API key"
-            />
-          </div>
-
-          {/* Testnet Secret Key */}
-          <div>
-            <label className="block text-[#94A3B8] font-light mb-2">
-              Secret Key
-            </label>
+    <div className="px-8 max-w-full overflow-x-hidden">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-8 px-8 pt-8">
+        <h1 className="text-3xl font-light flex items-center gap-3" style={{ color: colors.text }}>
+          <SettingsIcon sx={{ fontSize: 32, color: "inherit" }} />
+          Settings
+        </h1>
+        <div className="flex items-center gap-4">
+          {/* Search button */}
+          <button
+            className="w-12 h-12 rounded-xl flex items-center justify-center transition-colors"
+            style={{ backgroundColor: colors.surface }}
+            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accent}
+            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.surface}
+          >
+            <SearchIcon sx={{ fontSize: 24, color: colors.text }} />
+          </button>
+          {/* Profile */}
+          <div className="flex items-center gap-3 px-4 py-2 rounded-xl" style={{ backgroundColor: colors.surface }}>
+            <div className="w-10 h-10 rounded-full" style={{ backgroundColor: colors.textSecondary }}></div>
+            <span className="font-light" style={{ color: colors.text }}>Name Surname</span>
             <div className="relative">
-              <input
-                type={showTestnetSecret ? "text" : "password"}
-                value={testnetSecretKey}
-                onChange={(e) => setTestnetSecretKey(e.target.value)}
-                className="w-full bg-[#0F172A] text-[#F1F5F9] px-4 py-3 pr-12 rounded-xl border-2 border-transparent focus:border-[#22C55E] outline-none transition-colors font-light"
-                placeholder="Enter your testnet secret key"
-              />
               <button
-                type="button"
-                onClick={() => setShowTestnetSecret(!showTestnetSecret)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#F1F5F9] transition-colors"
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                className="transition-colors w-8 h-8 rounded-lg flex items-center justify-center"
+                style={{ backgroundColor: colors.surface }}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accent}
+                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.surface}
               >
-                {showTestnetSecret ? <VisibilityOff /> : <Visibility />}
+                <ArrowDropDownIcon 
+                  key={darkMode ? 'dark' : 'light'}
+                  style={{ fontSize: 18, color: colors.text }} 
+                />
               </button>
+
+              {/* Context Menu */}
+              {isMenuOpen && (
+                <div className="absolute right-0 top-full mt-2 w-56 rounded-xl shadow-lg overflow-hidden z-50" style={{ backgroundColor: colors.surface }}>
+                  <button
+                    onClick={() => {
+                      setIsMenuOpen(false);
+                      navigate("/settings");
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-3 transition-colors font-light"
+                    style={{ color: colors.text, backgroundColor: 'transparent' }}
+                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = colors.hover; e.currentTarget.style.color = colors.accent; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = colors.text; }}
+                  >
+                    <SettingsIcon sx={{ fontSize: 20, color: 'inherit' }} />
+                    Account Settings
+                  </button>
+                  <button
+                    onClick={() => {
+                      setIsMenuOpen(false);
+                      localStorage.removeItem("authToken");
+                      window.location.reload();
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-3 transition-colors font-light"
+                    style={{ color: colors.text, backgroundColor: 'transparent' }}
+                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = colors.hover; e.currentTarget.style.color = colors.accent; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = colors.text; }}
+                  >
+                    <LogoutIcon sx={{ fontSize: 20, color: 'inherit' }} />
+                    Logout
+                  </button>
+                </div>
+              )}
             </div>
           </div>
-
-          {/* Save Testnet Button */}
-          <button
-            onClick={handleSaveTestnet}
-            disabled={loading}
-            className="w-full bg-[#22C55E] hover:bg-[#16A34A] text-white font-normal py-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {loading ? "Saving..." : "Save Testnet Keys"}
-          </button>
         </div>
       </div>
 
-      {/* Binance API Keys Section */}
-      <div className="bg-[#1E293B] rounded-2xl p-6">
-        <h2 className="text-2xl font-light text-[#F1F5F9] mb-6">
-          Binance API Keys
-        </h2>
-
-        <div className="space-y-4">
-          {/* Binance API Key */}
-          <div>
-            <label className="block text-[#94A3B8] font-light mb-2">
-              API Key
-            </label>
-            <input
-              type="text"
-              value={binanceApiKey}
-              onChange={(e) => setBinanceApiKey(e.target.value)}
-              className="w-full bg-[#0F172A] text-[#F1F5F9] px-4 py-3 rounded-xl border-2 border-transparent focus:border-[#22C55E] outline-none transition-colors font-light"
-              placeholder="Enter your Binance API key"
-            />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
+        {/* Left placeholder panel */}
+        <div className="rounded-2xl p-6" style={{ backgroundColor: colors.surface }}>
+          <div className="h-full flex items-center justify-center" style={{ color: colors.textSecondary }}>
+            {/* Left panel intentionally left empty for future content */}
+            Coming soon
           </div>
+        </div>
 
-          {/* Binance Secret Key */}
-          <div>
-            <label className="block text-[#94A3B8] font-light mb-2">
-              Secret Key
-            </label>
-            <div className="relative">
-              <input
-                type={showBinanceSecret ? "text" : "password"}
-                value={binanceSecretKey}
-                onChange={(e) => setBinanceSecretKey(e.target.value)}
-                className="w-full bg-[#0F172A] text-[#F1F5F9] px-4 py-3 pr-12 rounded-xl border-2 border-transparent focus:border-[#22C55E] outline-none transition-colors font-light"
-                placeholder="Enter your Binance secret key"
-              />
+        {/* Right settings panel */}
+        <div className="rounded-2xl p-6" style={{ backgroundColor: colors.surface }}>
+          <h2 className="text-2xl font-normal mb-3" style={{ color: colors.text }}>API Settings</h2>
+
+          {/* Message */}
+          {message && (
+            <div
+              className="mb-6 p-4 rounded-xl"
+              style={{
+                backgroundColor:
+                  messageType === "success" ? `${colors.success}20` : `${colors.error}20`,
+                color: messageType === "success" ? colors.success : colors.error,
+                border:
+                  messageType === "success"
+                    ? `1px solid ${colors.success}40`
+                    : `1px solid ${colors.error}40`,
+              }}
+            >
+              {message}
+            </div>
+          )}
+
+          {/* Testnet API Keys Section */}
+          <div className="rounded-2xl p-6 mb-6" style={{ backgroundColor: colors.background }}>
+            <h2 className="text-xl font-light mb-6" style={{ color: colors.text }}>
+              Testnet API Keys
+            </h2>
+
+            <div className="space-y-4">
+              {/* Testnet API Key */}
+              <div>
+                <label className="block font-light mb-2" style={{ color: colors.textSecondary }}>
+                  API Key
+                </label>
+                <input
+                  type="text"
+                  value={testnetApiKey}
+                  onChange={(e) => setTestnetApiKey(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl border-2 outline-none transition-colors font-light"
+                  style={{
+                    backgroundColor: colors.background,
+                    color: colors.text,
+                    borderColor: colors.border,
+                  }}
+                  placeholder="Enter your testnet API key"
+                />
+              </div>
+
+              {/* Testnet Secret Key */}
+              <div>
+                <label className="block font-light mb-2" style={{ color: colors.textSecondary }}>
+                  Secret Key
+                </label>
+                <div className="relative">
+                  <input
+                    type={showTestnetSecret ? "text" : "password"}
+                    value={testnetSecretKey}
+                    onChange={(e) => setTestnetSecretKey(e.target.value)}
+                    className="w-full px-4 py-3 pr-12 rounded-xl border-2 outline-none transition-colors font-light"
+                    style={{
+                      backgroundColor: colors.background,
+                      color: colors.text,
+                      borderColor: colors.border,
+                    }}
+                    placeholder="Enter your testnet secret key"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowTestnetSecret(!showTestnetSecret)}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 transition-colors w-9 h-9 rounded-lg flex items-center justify-center"
+                    style={{ backgroundColor: colors.surface, color: colors.textSecondary }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = colors.accent;
+                      e.currentTarget.style.color = 'white';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = colors.surface;
+                      e.currentTarget.style.color = colors.textSecondary;
+                    }}
+                  >
+                    {showTestnetSecret ? <VisibilityOff /> : <Visibility />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Save Testnet Button */}
               <button
-                type="button"
-                onClick={() => setShowBinanceSecret(!showBinanceSecret)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#F1F5F9] transition-colors"
+                onClick={handleSaveTestnet}
+                disabled={loading}
+                className="w-full font-normal py-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                style={{ backgroundColor: colors.accent, color: 'white' }}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accentHover}
+                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.accent}
               >
-                {showBinanceSecret ? <VisibilityOff /> : <Visibility />}
+                {loading ? "Saving..." : "Save Testnet Keys"}
               </button>
             </div>
           </div>
 
-          {/* Save Binance Button */}
-          <button
-            onClick={handleSaveBinance}
-            disabled={loading}
-            className="w-full bg-[#22C55E] hover:bg-[#16A34A] text-white font-normal py-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {loading ? "Saving..." : "Save Binance Keys"}
-          </button>
+          {/* Binance API Keys Section */}
+          <div className="rounded-2xl p-6" style={{ backgroundColor: colors.background }}>
+            <h2 className="text-xl font-light mb-6" style={{ color: colors.text }}>
+              Binance API Keys
+            </h2>
+
+            <div className="space-y-4">
+              {/* Binance API Key */}
+              <div>
+                <label className="block font-light mb-2" style={{ color: colors.textSecondary }}>
+                  API Key
+                </label>
+                <input
+                  type="text"
+                  value={binanceApiKey}
+                  onChange={(e) => setBinanceApiKey(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl border-2 outline-none transition-colors font-light"
+                  style={{
+                    backgroundColor: colors.background,
+                    color: colors.text,
+                    borderColor: colors.border,
+                  }}
+                  placeholder="Enter your Binance API key"
+                />
+              </div>
+
+              {/* Binance Secret Key */}
+              <div>
+                <label className="block font-light mb-2" style={{ color: colors.textSecondary }}>
+                  Secret Key
+                </label>
+                <div className="relative">
+                  <input
+                    type={showBinanceSecret ? "text" : "password"}
+                    value={binanceSecretKey}
+                    onChange={(e) => setBinanceSecretKey(e.target.value)}
+                    className="w-full px-4 py-3 pr-12 rounded-xl border-2 outline-none transition-colors font-light"
+                    style={{
+                      backgroundColor: colors.background,
+                      color: colors.text,
+                      borderColor: colors.border,
+                    }}
+                    placeholder="Enter your Binance secret key"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowBinanceSecret(!showBinanceSecret)}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 transition-colors w-9 h-9 rounded-lg flex items-center justify-center"
+                    style={{ backgroundColor: colors.surface, color: colors.textSecondary }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = colors.accent;
+                      e.currentTarget.style.color = 'white';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = colors.surface;
+                      e.currentTarget.style.color = colors.textSecondary;
+                    }}
+                  >
+                    {showBinanceSecret ? <VisibilityOff /> : <Visibility />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Save Binance Button */}
+              <button
+                onClick={handleSaveBinance}
+                disabled={loading}
+                className="w-full font-normal py-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                style={{ backgroundColor: colors.accent, color: 'white' }}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accentHover}
+                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.accent}
+              >
+                {loading ? "Saving..." : "Save Binance Keys"}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
