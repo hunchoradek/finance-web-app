@@ -14,6 +14,7 @@ import Transactions from "./pages/Transactions";
 import Trading from "./pages/Trading";
 import Settings from "./pages/Settings";
 import Login from "./pages/Login";
+import SearchOverlay from "./components/SearchOverlay";
 import "./App.css";
 
 function App() {
@@ -74,6 +75,25 @@ function App() {
 
 function AppContent({ onLogout }: { onLogout: () => void }) {
   const { darkMode, colors } = useTheme();
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  useEffect(() => {
+    const handleOpen = () => setIsSearchOpen(true);
+    const handleShortcut = (e: KeyboardEvent) => {
+      const isMac = /Mac|iPod|iPhone|iPad/.test(navigator.platform);
+      if ((isMac ? e.metaKey : e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsSearchOpen(true);
+      }
+    };
+
+    window.addEventListener("global-search:open", handleOpen);
+    window.addEventListener("keydown", handleShortcut);
+    return () => {
+      window.removeEventListener("global-search:open", handleOpen);
+      window.removeEventListener("keydown", handleShortcut);
+    };
+  }, []);
 
   return (
     <div
@@ -97,6 +117,7 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
           </Routes>
         </main>
       </div>
+      <SearchOverlay open={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
     </div>
   );
 }

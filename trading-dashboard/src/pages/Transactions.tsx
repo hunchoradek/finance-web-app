@@ -57,6 +57,19 @@ const Transactions = () => {
   const [sortColumn, setSortColumn] = useState<string>("time");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
 
+  useEffect(() => {
+    if (!selectedTransaction) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSelectedTransaction(null);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedTransaction]);
+
   const exchanges = ["all", "Binance", "Binance Testnet"];
   const assets = [
     "all",
@@ -663,8 +676,20 @@ const Transactions = () => {
 
       {/* Transaction Details Modal */}
       {selectedTransaction && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="rounded-2xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto" style={{ backgroundColor: colors.surface }}>
+        <div
+          className="fixed inset-0 flex items-center justify-center z-50 p-4"
+          style={{ backgroundColor: "rgba(0,0,0,0.55)", backdropFilter: "blur(4px)" }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setSelectedTransaction(null);
+            }
+          }}
+        >
+          <div
+            className="rounded-2xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+            style={{ backgroundColor: colors.surface }}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-light" style={{ color: colors.text }}>
                 Transaction Details

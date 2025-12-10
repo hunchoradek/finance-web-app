@@ -1,4 +1,4 @@
-import { CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 
 export const useThemedStyles = () => {

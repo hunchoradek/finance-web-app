@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ComposedChart,
@@ -53,6 +53,7 @@ const Market = () => {
   const [chartData, setChartData] = useState<CandleData[]>([]);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [tickerData, setTickerData] = useState<TickerData[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
   const [sortConfig, setSortConfig] = useState<{
     key: "pair" | "price" | "change" | "volume";
     direction: "asc" | "desc";
@@ -66,6 +67,28 @@ const Market = () => {
   const { colors } = useThemedStyles();
   const { darkMode } = useTheme();
 
+  const formatSymbolLabel = (symbol: string) => {
+    const knownQuotes = [
+      "USDT",
+      "USD",
+      "USDC",
+      "BTC",
+      "ETH",
+      "BNB",
+      "EUR",
+      "TRY",
+      "BUSD",
+    ];
+
+    const upper = symbol.toUpperCase();
+    const quote = knownQuotes.find((q) => upper.endsWith(q));
+    if (quote) {
+      const base = upper.slice(0, upper.length - quote.length);
+      return `${base}/${quote}`;
+    }
+    return upper;
+  };
+
   const handleAccountSettings = () => {
     setIsMenuOpen(false);
     navigate("/settings");
@@ -77,22 +100,72 @@ const Market = () => {
     window.location.reload();
   };
 
-  const allAvailablePairs = [
-    { symbol: "BTCUSDT", label: "BTC/USD" },
-    { symbol: "ETHEUR", label: "ETH/EUR" },
-    { symbol: "BNBUSDT", label: "BNB/USD" },
-    { symbol: "ADAUSDT", label: "ADA/USD" },
-    { symbol: "SOLUSDT", label: "SOL/USD" },
-    { symbol: "XRPUSDT", label: "XRP/USD" },
-    { symbol: "DOGEUSDT", label: "DOGE/USD" },
-    { symbol: "DOTUSDT", label: "DOT/USD" },
-    { symbol: "MATICUSDT", label: "MATIC/USD" },
-    { symbol: "AVAXUSDT", label: "AVAX/USD" },
-  ];
+  const allAvailablePairs = useMemo(() => {
+    const source = tickerData.length ? tickerData : prices;
+    const seen = new Set<string>();
+    const pairs = source
+      .map((item) => ({ symbol: item.symbol, label: formatSymbolLabel(item.symbol) }))
+      .filter((item) => {
+        if (seen.has(item.symbol)) return false;
+        seen.add(item.symbol);
+        return true;
+      });
 
-  const popularPairs = allAvailablePairs.filter((pair) =>
-    selectedPairsForButtons.includes(pair.symbol)
-  );
+    // Ensure selected custom pairs appear in the list
+    selectedPairsForButtons.forEach((symbol) => {
+      if (!seen.has(symbol)) {
+        seen.add(symbol);
+        pairs.push({ symbol, label: formatSymbolLabel(symbol) });
+      }
+    });
+
+    pairs.sort((a, b) => a.symbol.localeCompare(b.symbol));
+
+    // Fallback to a minimal set if API is empty
+    if (pairs.length === 0) {
+      return [
+        { symbol: "BTCUSDT", label: "BTC/USDT" },
+        { symbol: "ETHUSDT", label: "ETH/USDT" },
+        { symbol: "BNBUSDT", label: "BNB/USDT" },
+        { symbol: "SOLUSDT", label: "SOL/USDT" },
+        { symbol: "ADAUSDT", label: "ADA/USDT" },
+        { symbol: "XRPUSDT", label: "XRP/USDT" },
+      ];
+    }
+
+    return pairs;
+  }, [tickerData, prices, selectedPairsForButtons]);
+
+  const filteredPairs = useMemo(() => {
+    const query = searchQuery.trim().toUpperCase();
+    const base = query
+      ? allAvailablePairs.filter(
+          (pair) =>
+            pair.symbol.toUpperCase().includes(query) ||
+            pair.label.toUpperCase().includes(query)
+        )
+      : allAvailablePairs;
+
+    // Ensure selected pairs always appear, even if they don't match the filter
+    const seen = new Set<string>();
+    const combined = [...selectedPairsForButtons, ...base.map((p) => p.symbol)]
+      .map((symbol) => {
+        const found = allAvailablePairs.find((p) => p.symbol === symbol);
+        return found || { symbol, label: formatSymbolLabel(symbol) };
+      })
+      .filter((pair) => {
+        if (seen.has(pair.symbol)) return false;
+        seen.add(pair.symbol);
+        return true;
+      });
+
+    return combined;
+  }, [searchQuery, allAvailablePairs, selectedPairsForButtons]);
+
+  const popularPairs = selectedPairsForButtons.map((symbol) => {
+    const found = allAvailablePairs.find((pair) => pair.symbol === symbol);
+    return found || { symbol, label: formatSymbolLabel(symbol) };
+  });
 
   const togglePairSelection = (symbol: string) => {
     setSelectedPairsForButtons((prev) => {
@@ -115,6 +188,7 @@ const Market = () => {
       JSON.stringify(selectedPairsForButtons)
     );
     setShowSettingsModal(false);
+    setSearchQuery("");
   };
 
   const handleSort = (key: "pair" | "price" | "change" | "volume") => {
@@ -184,6 +258,19 @@ const Market = () => {
       }
     }
   }, []);
+
+  // Close settings modal on Escape
+  useEffect(() => {
+    if (!showSettingsModal) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShowSettingsModal(false);
+        setSearchQuery("");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showSettingsModal]);
 
   // Fetch all prices
   const fetchAllPrices = async () => {
@@ -377,6 +464,7 @@ const Market = () => {
           <button 
             className="w-12 h-12 rounded-xl flex items-center justify-center transition-colors"
             style={{ backgroundColor: colors.surface }}
+            onClick={() => window.dispatchEvent(new Event("global-search:open"))}
             onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accent}
             onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.surface}
           >
@@ -524,79 +612,70 @@ const Market = () => {
                 tickFormatter={(value) => `$${value.toLocaleString()}`}
               />
               <Tooltip
-                contentStyle={{
-                  backgroundColor: colors.background,
-                  border: `1px solid ${colors.surface}`,
-                  borderRadius: "8px",
-                  padding: "10px 14px",
-                }}
-                labelStyle={{ display: "none" }}
-                formatter={(
-                  _value: number,
-                  _name: string,
-                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                  props: any
-                ) => {
-                  const entry = chartData[props.payload.index];
-                  if (entry) {
-                    const isGreen = entry.close >= entry.open;
-                    return [
-                      <div key="tooltip" className="space-y-2">
-                        <div className="font-normal text-sm pb-2" style={{ color: colors.text, borderBottom: `1px solid ${colors.surface}` }}>
-                          {entry.dateTime}
+                cursor={{ stroke: colors.border, strokeWidth: 1, opacity: 0.4 }}
+                content={({ payload }) => {
+                  const entry = payload && payload[0] && payload[0].payload;
+                  if (!entry) return null;
+                  const isGreen = entry.close >= entry.open;
+                  return (
+                    <div
+                      className="space-y-2"
+                      style={{
+                        backgroundColor: colors.background,
+                        border: `1px solid ${colors.surface}`,
+                        borderRadius: "8px",
+                        padding: "10px 14px",
+                      }}
+                    >
+                      <div
+                        className="font-normal text-sm pb-2"
+                        style={{ color: colors.text, borderBottom: `1px solid ${colors.surface}` }}
+                      >
+                        {entry.dateTime}
+                      </div>
+                      <div className="space-y-1 text-xs font-light">
+                        <div className="flex justify-between gap-4">
+                          <span style={{ color: colors.textSecondary }}>Open:</span>
+                          <span className="font-normal" style={{ color: colors.text }}>
+                            ${entry.open.toLocaleString(undefined, {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}
+                          </span>
                         </div>
-                        <div className="space-y-1 text-xs font-light">
-                          <div className="flex justify-between gap-4">
-                            <span style={{ color: colors.textSecondary }}>Open:</span>
-                            <span className="font-normal" style={{ color: colors.text }}>
-                              $
-                              {entry.open.toLocaleString(undefined, {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                              })}
-                            </span>
-                          </div>
-                          <div className="flex justify-between gap-4">
-                            <span style={{ color: colors.textSecondary }}>High:</span>
-                            <span className="font-normal" style={{ color: colors.text }}>
-                              $
-                              {entry.high.toLocaleString(undefined, {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                              })}
-                            </span>
-                          </div>
-                          <div className="flex justify-between gap-4">
-                            <span style={{ color: colors.textSecondary }}>Low:</span>
-                            <span className="font-normal" style={{ color: colors.text }}>
-                              $
-                              {entry.low.toLocaleString(undefined, {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                              })}
-                            </span>
-                          </div>
-                          <div className="flex justify-between gap-4 pt-1" style={{ borderTop: `1px solid ${colors.surface}` }}>
-                            <span style={{ color: colors.textSecondary }}>Close:</span>
-                            <span
-                              className="font-normal"
-                              style={{
-                                color: isGreen ? colors.accent : colors.error
-                              }}
-                            >
-                              $
-                              {entry.close.toLocaleString(undefined, {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                              })}
-                            </span>
-                          </div>
+                        <div className="flex justify-between gap-4">
+                          <span style={{ color: colors.textSecondary }}>High:</span>
+                          <span className="font-normal" style={{ color: colors.text }}>
+                            ${entry.high.toLocaleString(undefined, {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}
+                          </span>
                         </div>
-                      </div>,
-                      "",
-                    ];
-                  }
-                  return null;
+                        <div className="flex justify-between gap-4">
+                          <span style={{ color: colors.textSecondary }}>Low:</span>
+                          <span className="font-normal" style={{ color: colors.text }}>
+                            ${entry.low.toLocaleString(undefined, {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-4 pt-1" style={{ borderTop: `1px solid ${colors.surface}` }}>
+                          <span style={{ color: colors.textSecondary }}>Close:</span>
+                          <span
+                            className="font-normal"
+                            style={{ color: isGreen ? colors.accent : colors.error }}
+                          >
+                            ${entry.close.toLocaleString(undefined, {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  );
                 }}
               />
               {/* Candlesticks */}
@@ -739,14 +818,30 @@ const Market = () => {
 
       {/* Settings Modal */}
       {showSettingsModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="rounded-2xl p-6 max-w-2xl w-full mx-4" style={{ backgroundColor: colors.surface, border: `1px solid ${colors.background}` }}>
+        <div
+          className="fixed inset-0 flex items-center justify-center z-50"
+          style={{ backgroundColor: "rgba(0,0,0,0.55)", backdropFilter: "blur(4px)" }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setShowSettingsModal(false);
+              setSearchQuery("");
+            }
+          }}
+        >
+          <div
+            className="rounded-2xl p-6 max-w-2xl w-full mx-4"
+            style={{ backgroundColor: colors.surface, border: `1px solid ${colors.background}` }}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-normal" style={{ color: colors.text }}>
                 Customize Pairs
               </h2>
               <button
-                onClick={() => setShowSettingsModal(false)}
+                onClick={() => {
+                  setShowSettingsModal(false);
+                  setSearchQuery("");
+                }}
                 className="text-2xl"
                 style={{ color: colors.textSecondary }}
                 onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
@@ -762,11 +857,62 @@ const Market = () => {
                 (currently {selectedPairsForButtons.length}/6 selected):
               </p>
 
-              <div className="grid grid-cols-2 gap-3">
-                {allAvailablePairs.map((pair) => {
-                  const isSelected = selectedPairsForButtons.includes(
-                    pair.symbol
+              <div className="flex items-center gap-3">
+                <div className="relative flex-1">
+                  <SearchIcon
+                    sx={{ fontSize: 20, color: colors.textSecondary }}
+                    className="absolute left-3 top-1/2 -translate-y-1/2"
+                  />
+                  <input
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search a symbol (e.g. BTCUSDT)"
+                    className="w-full py-3 pl-10 pr-3 rounded-xl text-sm font-light focus:outline-none transition-colors"
+                    style={{
+                      backgroundColor: colors.background,
+                      color: colors.text,
+                      border: `1px solid ${colors.background}`,
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center flex-wrap gap-2 text-xs font-light">
+                <span style={{ color: colors.textSecondary }}>Selected:</span>
+                {selectedPairsForButtons.map((symbol) => {
+                  const label = formatSymbolLabel(symbol);
+                  return (
+                    <button
+                      key={symbol}
+                      onClick={() => togglePairSelection(symbol)}
+                      className="px-3 py-2 rounded-lg transition-all"
+                      style={{
+                        backgroundColor: colors.accent,
+                        color: "white",
+                        boxShadow: `0 6px 16px ${colors.accent}30`,
+                      }}
+                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = `${colors.accent}90`)}
+                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = colors.accent)}
+                    >
+                      {label}
+                      <span className="ml-2">×</span>
+                    </button>
                   );
+                })}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 max-h-80 overflow-y-auto pr-1">
+                {filteredPairs.length === 0 && (
+                  <div
+                    className="col-span-2 text-sm font-light py-6 text-center rounded-xl"
+                    style={{ color: colors.textSecondary, backgroundColor: colors.background }}
+                  >
+                    No pairs match your search.
+                  </div>
+                )}
+
+                {filteredPairs.slice(0, 200).map((pair) => {
+                  const isSelected = selectedPairsForButtons.includes(pair.symbol);
                   return (
                     <button
                       key={pair.symbol}
@@ -774,8 +920,8 @@ const Market = () => {
                       className="px-4 py-3 rounded-xl transition-all text-left"
                       style={{
                         backgroundColor: isSelected ? colors.accent : colors.background,
-                        color: isSelected ? 'white' : colors.text,
-                        boxShadow: isSelected ? `0 10px 25px ${colors.accent}30` : 'none'
+                        color: isSelected ? "white" : colors.text,
+                        boxShadow: isSelected ? `0 10px 25px ${colors.accent}30` : "none",
                       }}
                       onMouseEnter={(e) => {
                         if (!isSelected) {
@@ -791,7 +937,10 @@ const Market = () => {
                       <div className="flex items-center justify-between">
                         <div>
                           <span className="font-normal">{pair.label}</span>
-                          <span className="text-xs ml-2 font-light" style={{ color: isSelected ? 'rgba(255,255,255,0.8)' : colors.textSecondary }}>
+                          <span
+                            className="text-xs ml-2 font-light"
+                            style={{ color: isSelected ? "rgba(255,255,255,0.8)" : colors.textSecondary }}
+                          >
                             {pair.symbol}
                           </span>
                         </div>
@@ -811,6 +960,7 @@ const Market = () => {
                     if (saved) {
                       setSelectedPairsForButtons(JSON.parse(saved));
                     }
+                    setSearchQuery("");
                   }}
                   className="px-6 py-2 rounded-xl transition-colors font-light"
                   style={{ backgroundColor: colors.background, color: colors.text }}

@@ -291,6 +291,7 @@ const Dashboard = () => {
           <button 
             className="w-12 h-12 rounded-xl flex items-center justify-center transition-colors"
             style={{ backgroundColor: colors.surface }}
+            onClick={() => window.dispatchEvent(new Event("global-search:open"))}
             onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accent}
             onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.surface}
           >
