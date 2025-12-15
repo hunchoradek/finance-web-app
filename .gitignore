@@ -9,6 +9,7 @@ venv/
 .venv/
 *.sqlite3
 .env
+backend/financeWebAppBackend/media
 
 # Node
 node_modules/
