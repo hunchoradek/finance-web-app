@@ -13,6 +13,9 @@ class AvatarSerializer(serializers.ModelSerializer):
         fields = ['user', 'picture']
         read_only_fields = ['user']
 
+    def create(self, validated_data):
+        return Avatar.objects.create(**validated_data)
+
     def update(self, instance, validated_data):
         instance.picture = validated_data.get('picture', instance.picture)
         instance.save()

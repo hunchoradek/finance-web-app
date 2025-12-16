@@ -60,22 +60,39 @@ class ChangeAvatarAPIView(APIView):
     parser_classes = [MultiPartParser, FormParser]
     
     def post(self, request, format=None):
-        avatar, created = Avatar.objects.get_or_create(user=request.user)
-        if avatar.picture and 'picture' in request.data:
-            if os.path.isfile(avatar.picture.path):
-                os.remove(avatar.picture.path)
-        serializer = AvatarSerializer(avatar, data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(data=serializer.data, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            avatar, created = Avatar.objects.get_or_create(user=request.user)
+            
+            # Delete old picture if exists and new one is being uploaded
+            if avatar.picture and 'picture' in request.FILES:
+                try:
+                    if os.path.isfile(avatar.picture.path):
+                        os.remove(avatar.picture.path)
+                except:
+                    pass
+            
+            serializer = AvatarSerializer(avatar, data=request.data, partial=True)
+            if serializer.is_valid():
+                serializer.save()
+                return Response(data=serializer.data, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            import traceback
+            traceback.print_exc()
+            return Response({"detail": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
     
     def get(self, request, format=None):
-        avatar = get_object_or_404(Avatar, user=request.user)
-        serializer = AvatarSerializer(avatar)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        try:
+            avatar = get_object_or_404(Avatar, user=request.user)
+            serializer = AvatarSerializer(avatar)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        except Exception as e:
+            return Response({"detail": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
     
     def delete(self, request, format=None):
-        avatar = get_object_or_404(Avatar, user=request.user)
-        avatar.delete()
-        return Response({"detail": "Avatar deleted"}, status=status.HTTP_204_NO_CONTENT)
+        try:
+            avatar = get_object_or_404(Avatar, user=request.user)
+            avatar.delete()
+            return Response({"detail": "Avatar deleted"}, status=status.HTTP_204_NO_CONTENT)
+        except Exception as e:
+            return Response({"detail": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

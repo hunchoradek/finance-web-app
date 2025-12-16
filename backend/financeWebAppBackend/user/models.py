@@ -1,13 +1,16 @@
 from django.db import models
 from django.contrib.auth.models import User
 import os
+import uuid
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
 
 # Create your models here.
 
 def get_upload_path(instance, filename):
-    return os.path.join('images', 'avatars', str(instance.pk), filename)
+    # Use uuid for unique filename and to avoid pk=None issues
+    ext = os.path.splitext(filename)[1]
+    return os.path.join('images', 'avatars', str(instance.user.id), f'{uuid.uuid4()}{ext}')
 
 class Avatar(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, db_index=True)

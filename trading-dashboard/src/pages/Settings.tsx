@@ -1,10 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import SearchIcon from "@mui/icons-material/Search";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import SettingsIcon from "@mui/icons-material/Settings";
 import LogoutIcon from "@mui/icons-material/Logout";
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
+import DeleteIcon from "@mui/icons-material/Delete";
 import { useThemedStyles } from "../hooks/useThemedStyles";
 import { useTheme } from "../contexts/ThemeContext";
 
@@ -24,10 +26,16 @@ const Settings = () => {
     "success"
   );
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [avatarLoading, setAvatarLoading] = useState(false);
+  const [avatarMessage, setAvatarMessage] = useState("");
+  const [avatarMessageType, setAvatarMessageType] = useState<"success" | "error">("success");
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    // Load existing API keys
+    // Load existing API keys and avatar
     fetchApiKeys();
+    fetchAvatar();
   }, []);
 
   const fetchApiKeys = async () => {
@@ -68,6 +76,97 @@ const Settings = () => {
       }
     } catch (err) {
       console.error("Failed to fetch API keys:", err);
+    }
+  };
+
+  const fetchAvatar = async () => {
+    const token = localStorage.getItem("authToken");
+    if (!token) return;
+
+    try {
+      const response = await fetch("http://127.0.0.1:8000/user/avatar", {
+        headers: {
+          Authorization: `Token ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.picture) {
+          setAvatarUrl(`http://127.0.0.1:8000${data.picture}`);
+        }
+      }
+    } catch (err) {
+      console.error("Failed to fetch avatar:", err);
+    }
+  };
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setAvatarLoading(true);
+    setAvatarMessage("");
+    const token = localStorage.getItem("authToken");
+
+    try {
+      const formData = new FormData();
+      formData.append("picture", file);
+
+      const response = await fetch("http://127.0.0.1:8000/user/avatar", {
+        method: "POST",
+        headers: {
+          Authorization: `Token ${token}`,
+        },
+        body: formData,
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setAvatarUrl(`http://127.0.0.1:8000${data.picture}`);
+        setAvatarMessage("Avatar uploaded successfully!");
+        setAvatarMessageType("success");
+      } else {
+        const data = await response.json();
+        setAvatarMessage(data.error || "Failed to upload avatar");
+        setAvatarMessageType("error");
+      }
+    } catch (err) {
+      console.error("Failed to upload avatar:", err);
+      setAvatarMessage("Failed to upload avatar");
+      setAvatarMessageType("error");
+    } finally {
+      setAvatarLoading(false);
+    }
+  };
+
+  const handleAvatarDelete = async () => {
+    setAvatarLoading(true);
+    setAvatarMessage("");
+    const token = localStorage.getItem("authToken");
+
+    try {
+      const response = await fetch("http://127.0.0.1:8000/user/avatar", {
+        method: "DELETE",
+        headers: {
+          Authorization: `Token ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        setAvatarUrl(null);
+        setAvatarMessage("Avatar deleted successfully!");
+        setAvatarMessageType("success");
+      } else {
+        setAvatarMessage("Failed to delete avatar");
+        setAvatarMessageType("error");
+      }
+    } catch (err) {
+      console.error("Failed to delete avatar:", err);
+      setAvatarMessage("Failed to delete avatar");
+      setAvatarMessageType("error");
+    } finally {
+      setAvatarLoading(false);
     }
   };
 
@@ -159,7 +258,13 @@ const Settings = () => {
           </button>
           {/* Profile */}
           <div className="flex items-center gap-3 px-4 py-2 rounded-xl" style={{ backgroundColor: colors.surface }}>
-            <div className="w-10 h-10 rounded-full" style={{ backgroundColor: colors.textSecondary }}></div>
+            <div className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center" style={{ backgroundColor: colors.textSecondary }}>
+              {avatarUrl ? (
+                <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" />
+              ) : (
+                <div style={{ fontSize: "20px" }}>👤</div>
+              )}
+            </div>
             <span className="font-light" style={{ color: colors.text }}>Name Surname</span>
             <div className="relative">
               <button
@@ -213,11 +318,89 @@ const Settings = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-        {/* Left placeholder panel */}
+        {/* Left avatar panel */}
         <div className="rounded-2xl p-6" style={{ backgroundColor: colors.surface }}>
-          <div className="h-full flex items-center justify-center" style={{ color: colors.textSecondary }}>
-            {/* Left panel intentionally left empty for future content */}
-            Coming soon
+          <h2 className="text-2xl font-normal mb-6" style={{ color: colors.text }}>Profile Picture</h2>
+
+          {/* Avatar Message */}
+          {avatarMessage && (
+            <div
+              className="mb-6 p-4 rounded-xl"
+              style={{
+                backgroundColor:
+                  avatarMessageType === "success" ? `${colors.success}20` : `${colors.error}20`,
+                color: avatarMessageType === "success" ? colors.success : colors.error,
+                border:
+                  avatarMessageType === "success"
+                    ? `1px solid ${colors.success}40`
+                    : `1px solid ${colors.error}40`,
+              }}
+            >
+              {avatarMessage}
+            </div>
+          )}
+
+          <div className="space-y-6">
+            {/* Avatar Display */}
+            <div className="flex justify-center">
+              <div
+                className="w-40 h-40 rounded-2xl flex items-center justify-center transition-colors"
+                style={{
+                  backgroundColor: colors.background,
+                  border: `2px solid ${colors.border}`,
+                }}
+              >
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt="Profile"
+                    className="w-full h-full object-cover rounded-2xl"
+                  />
+                ) : (
+                  <div style={{ color: colors.textSecondary }} className="text-center">
+                    <CloudUploadIcon sx={{ fontSize: 48, marginBottom: 1 }} />
+                    <p className="text-sm">No avatar</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Upload Input */}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleAvatarUpload}
+              className="hidden"
+            />
+
+            {/* Upload Button */}
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              disabled={avatarLoading}
+              className="w-full flex items-center justify-center gap-2 font-normal py-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              style={{ backgroundColor: colors.accent, color: "white" }}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accentHover}
+              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.accent}
+            >
+              <CloudUploadIcon sx={{ fontSize: 20 }} />
+              {avatarLoading ? "Uploading..." : "Upload Avatar"}
+            </button>
+
+            {/* Delete Button */}
+            {avatarUrl && (
+              <button
+                onClick={handleAvatarDelete}
+                disabled={avatarLoading}
+                className="w-full flex items-center justify-center gap-2 font-normal py-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                style={{ backgroundColor: colors.error, color: "white" }}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = `${colors.error}dd`}
+                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.error}
+              >
+                <DeleteIcon sx={{ fontSize: 20 }} />
+                Delete Avatar
+              </button>
+            )}
           </div>
         </div>
 

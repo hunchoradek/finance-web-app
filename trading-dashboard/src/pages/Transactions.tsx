@@ -56,6 +56,7 @@ const Transactions = () => {
   const [loading, setLoading] = useState(true);
   const [sortColumn, setSortColumn] = useState<string>("time");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (!selectedTransaction) return;
@@ -69,6 +70,32 @@ const Transactions = () => {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [selectedTransaction]);
+
+  // Fetch avatar on mount
+  useEffect(() => {
+    const fetchAvatar = async () => {
+      const token = localStorage.getItem("authToken");
+      if (!token) return;
+
+      try {
+        const response = await fetch("http://127.0.0.1:8000/user/avatar", {
+          headers: {
+            Authorization: `Token ${token}`,
+          },
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.picture) {
+            setAvatarUrl(`http://127.0.0.1:8000${data.picture}`);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to fetch avatar:", err);
+      }
+    };
+    fetchAvatar();
+  }, []);
 
   const exchanges = ["all", "Binance", "Binance Testnet"];
   const assets = [
@@ -311,7 +338,13 @@ const Transactions = () => {
           </button>
           {/* Profile */}
           <div className="flex items-center gap-3 px-4 py-2 rounded-xl" style={{ backgroundColor: colors.surface }}>
-            <div className="w-10 h-10 rounded-full" style={{ backgroundColor: colors.textSecondary }}></div>
+            <div className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center" style={{ backgroundColor: colors.textSecondary }}>
+              {avatarUrl ? (
+                <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" />
+              ) : (
+                <div style={{ fontSize: "20px" }}>👤</div>
+              )}
+            </div>
             <span className="font-light" style={{ color: colors.text }}>Name Surname</span>
             <div className="relative">
               <button
