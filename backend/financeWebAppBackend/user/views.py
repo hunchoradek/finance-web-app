@@ -36,15 +36,66 @@ def login(request):
 def signup(request):
     serializer =  UserSerializer(data = request.data)
     if serializer.is_valid():
-        serializer.save()
-        user = User.objects.get(username = request.data['username'])
-        user.set_password(request.data['password']) # Hashes the password
-        user.save()
-        token = Token.objects.create(user = user)
-        return Response({"token": token.key, "user": serializer.data})
+        user = serializer.save()
+        token, _ = Token.objects.get_or_create(user=user)
+        safe_user = UserSerializer(instance=user)
+        return Response({"token": token.key, "user": safe_user.data})
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-# Testing tokens
+# Get user profile
+
+@api_view(['GET'])
+@authentication_classes([SessionAuthentication, TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def get_user_profile(request):
+    user = request.user
+    return Response({
+        "id": user.id,
+        "username": user.username,
+        "first_name": user.first_name,
+        "last_name": user.last_name,
+        "email": user.email,
+    })
+
+# Update user profile
+
+@api_view(['PUT'])
+@authentication_classes([SessionAuthentication, TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def update_user_profile(request):
+    user = request.user
+    user.first_name = request.data.get('first_name', user.first_name)
+    user.last_name = request.data.get('last_name', user.last_name)
+    user.email = request.data.get('email', user.email)
+    user.save()
+    return Response({
+        "id": user.id,
+        "username": user.username,
+        "first_name": user.first_name,
+        "last_name": user.last_name,
+        "email": user.email,
+    })
+
+# Change password
+
+@api_view(['POST'])
+@authentication_classes([SessionAuthentication, TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def change_password(request):
+    user = request.user
+    old_password = request.data.get('old_password')
+    new_password = request.data.get('new_password')
+    
+    if not old_password or not new_password:
+        return Response({"detail": "Both old and new passwords are required"}, status=status.HTTP_400_BAD_REQUEST)
+    
+    if not user.check_password(old_password):
+        return Response({"detail": "Old password is incorrect"}, status=status.HTTP_400_BAD_REQUEST)
+    
+    user.set_password(new_password)
+    user.save()
+    return Response({"detail": "Password changed successfully"})
+
 
 @api_view(['GET'])
 @authentication_classes([SessionAuthentication, TokenAuthentication])

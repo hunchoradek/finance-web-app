@@ -42,6 +42,8 @@ const Portfolio = () => {
   const [sortColumn, setSortColumn] = useState<string>("value");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
 
   const currencySymbols = {
     USD: "$",
@@ -60,6 +62,7 @@ const Portfolio = () => {
   useEffect(() => {
     fetchBalances();
     fetchAvatar();
+    fetchUserProfile();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedExchange]);
 
@@ -82,6 +85,27 @@ const Portfolio = () => {
       }
     } catch (err) {
       console.error("Failed to fetch avatar:", err);
+    }
+  };
+
+  const fetchUserProfile = async () => {
+    const token = localStorage.getItem("authToken");
+    if (!token) return;
+
+    try {
+      const response = await fetch("http://127.0.0.1:8000/user/profile", {
+        headers: {
+          Authorization: `Token ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setFirstName(data.first_name || "");
+        setLastName(data.last_name || "");
+      }
+    } catch (err) {
+      console.error("Failed to fetch user profile:", err);
     }
   };
 
@@ -345,7 +369,9 @@ const Portfolio = () => {
                 <div style={{ fontSize: "20px" }}>👤</div>
               )}
             </div>
-            <span className="font-light" style={{ color: colors.text }}>Name Surname</span>
+            <span className="font-light" style={{ color: colors.text }}>
+              {`${firstName || ""} ${lastName || ""}`.trim() || "Name Surname"}
+            </span>
             <div className="relative">
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}

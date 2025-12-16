@@ -31,11 +31,29 @@ const Settings = () => {
   const [avatarMessage, setAvatarMessage] = useState("");
   const [avatarMessageType, setAvatarMessageType] = useState<"success" | "error">("success");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [username, setUsername] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [userLoading, setUserLoading] = useState(false);
+  const [userMessage, setUserMessage] = useState("");
+  const [userMessageType, setUserMessageType] = useState<"success" | "error">("success");
+  const [showPasswordSection, setShowPasswordSection] = useState(false);
+  const [oldPassword, setOldPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showOldPassword, setShowOldPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [passwordLoading, setPasswordLoading] = useState(false);
+  const [passwordMessage, setPasswordMessage] = useState("");
+  const [passwordMessageType, setPasswordMessageType] = useState<"success" | "error">("success");
 
   useEffect(() => {
-    // Load existing API keys and avatar
+    // Load existing API keys, avatar, and user profile
     fetchApiKeys();
     fetchAvatar();
+    fetchUserProfile();
   }, []);
 
   const fetchApiKeys = async () => {
@@ -170,6 +188,116 @@ const Settings = () => {
     }
   };
 
+  const fetchUserProfile = async () => {
+    const token = localStorage.getItem("authToken");
+    if (!token) return;
+
+    try {
+      const response = await fetch("http://127.0.0.1:8000/user/profile", {
+        headers: {
+          Authorization: `Token ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setUsername(data.username || "");
+        setFirstName(data.first_name || "");
+        setLastName(data.last_name || "");
+        setEmail(data.email || "");
+      }
+    } catch (err) {
+      console.error("Failed to fetch user profile:", err);
+    }
+  };
+
+  const handleUpdateProfile = async () => {
+    setUserLoading(true);
+    setUserMessage("");
+    const token = localStorage.getItem("authToken");
+
+    try {
+      const response = await fetch("http://127.0.0.1:8000/user/profile/update", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Token ${token}`,
+        },
+        body: JSON.stringify({
+          first_name: firstName,
+          last_name: lastName,
+          email: email,
+        }),
+      });
+
+      if (response.ok) {
+        setUserMessage("Profile updated successfully!");
+        setUserMessageType("success");
+      } else {
+        const data = await response.json();
+        setUserMessage(data.detail || "Failed to update profile");
+        setUserMessageType("error");
+      }
+    } catch (err) {
+      console.error("Failed to update profile:", err);
+      setUserMessage("Failed to update profile");
+      setUserMessageType("error");
+    } finally {
+      setUserLoading(false);
+    }
+  };
+
+  const handleChangePassword = async () => {
+    if (newPassword !== confirmPassword) {
+      setPasswordMessage("New passwords do not match");
+      setPasswordMessageType("error");
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      setPasswordMessage("New password must be at least 6 characters");
+      setPasswordMessageType("error");
+      return;
+    }
+
+    setPasswordLoading(true);
+    setPasswordMessage("");
+    const token = localStorage.getItem("authToken");
+
+    try {
+      const response = await fetch("http://127.0.0.1:8000/user/change-password", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Token ${token}`,
+        },
+        body: JSON.stringify({
+          old_password: oldPassword,
+          new_password: newPassword,
+        }),
+      });
+
+      if (response.ok) {
+        setPasswordMessage("Password changed successfully!");
+        setPasswordMessageType("success");
+        setOldPassword("");
+        setNewPassword("");
+        setConfirmPassword("");
+        setShowPasswordSection(false);
+      } else {
+        const data = await response.json();
+        setPasswordMessage(data.detail || "Failed to change password");
+        setPasswordMessageType("error");
+      }
+    } catch (err) {
+      console.error("Failed to change password:", err);
+      setPasswordMessage("Failed to change password");
+      setPasswordMessageType("error");
+    } finally {
+      setPasswordLoading(false);
+    }
+  };
+
   const handleSaveTestnet = async () => {
     setLoading(true);
     setMessage("");
@@ -265,7 +393,7 @@ const Settings = () => {
                 <div style={{ fontSize: "20px" }}>👤</div>
               )}
             </div>
-            <span className="font-light" style={{ color: colors.text }}>Name Surname</span>
+            <span className="font-light" style={{ color: colors.text }}>{firstName} {lastName}</span>
             <div className="relative">
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -318,89 +446,360 @@ const Settings = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-        {/* Left avatar panel */}
+        {/* Left: Profile Panel */}
         <div className="rounded-2xl p-6" style={{ backgroundColor: colors.surface }}>
-          <h2 className="text-2xl font-normal mb-6" style={{ color: colors.text }}>Profile Picture</h2>
+          <h2 className="text-2xl font-normal mb-6" style={{ color: colors.text }}>Profile</h2>
 
-          {/* Avatar Message */}
-          {avatarMessage && (
+          {/* User Message */}
+          {userMessage && (
             <div
               className="mb-6 p-4 rounded-xl"
               style={{
                 backgroundColor:
-                  avatarMessageType === "success" ? `${colors.success}20` : `${colors.error}20`,
-                color: avatarMessageType === "success" ? colors.success : colors.error,
+                  userMessageType === "success" ? `${colors.success}20` : `${colors.error}20`,
+                color: userMessageType === "success" ? colors.success : colors.error,
                 border:
-                  avatarMessageType === "success"
+                  userMessageType === "success"
                     ? `1px solid ${colors.success}40`
                     : `1px solid ${colors.error}40`,
               }}
             >
-              {avatarMessage}
+              {userMessage}
             </div>
           )}
 
           <div className="space-y-6">
-            {/* Avatar Display */}
-            <div className="flex justify-center">
-              <div
-                className="w-40 h-40 rounded-2xl flex items-center justify-center transition-colors"
-                style={{
-                  backgroundColor: colors.background,
-                  border: `2px solid ${colors.border}`,
-                }}
-              >
-                {avatarUrl ? (
-                  <img
-                    src={avatarUrl}
-                    alt="Profile"
-                    className="w-full h-full object-cover rounded-2xl"
-                  />
-                ) : (
-                  <div style={{ color: colors.textSecondary }} className="text-center">
-                    <CloudUploadIcon sx={{ fontSize: 48, marginBottom: 1 }} />
-                    <p className="text-sm">No avatar</p>
-                  </div>
-                )}
+            {/* Avatar Section */}
+            <div>
+              <h3 className="text-lg font-light mb-4" style={{ color: colors.text }}>Profile Picture</h3>
+              
+              {/* Avatar Message */}
+              {avatarMessage && (
+                <div
+                  className="mb-4 p-4 rounded-xl"
+                  style={{
+                    backgroundColor:
+                      avatarMessageType === "success" ? `${colors.success}20` : `${colors.error}20`,
+                    color: avatarMessageType === "success" ? colors.success : colors.error,
+                    border:
+                      avatarMessageType === "success"
+                        ? `1px solid ${colors.success}40`
+                        : `1px solid ${colors.error}40`,
+                  }}
+                >
+                  {avatarMessage}
+                </div>
+              )}
+
+              <div className="flex justify-center mb-4">
+                <div
+                  className="w-32 h-32 rounded-2xl flex items-center justify-center"
+                  style={{
+                    backgroundColor: colors.background,
+                    border: `2px solid ${colors.border}`,
+                  }}
+                >
+                  {avatarUrl ? (
+                    <img
+                      src={avatarUrl}
+                      alt="Profile"
+                      className="w-full h-full object-cover rounded-2xl"
+                    />
+                  ) : (
+                    <div style={{ color: colors.textSecondary }} className="text-center">
+                      <CloudUploadIcon sx={{ fontSize: 40, marginBottom: 1 }} />
+                      <p className="text-sm">No avatar</p>
+                    </div>
+                  )}
+                </div>
               </div>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarUpload}
+                className="hidden"
+              />
+
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                disabled={avatarLoading}
+                className="w-full flex items-center justify-center gap-2 font-normal py-2 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                style={{ backgroundColor: colors.accent, color: "white" }}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accentHover}
+                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.accent}
+              >
+                <CloudUploadIcon sx={{ fontSize: 18 }} />
+                {avatarLoading ? "Uploading..." : "Upload Avatar"}
+              </button>
+
+              {avatarUrl && (
+                <button
+                  onClick={handleAvatarDelete}
+                  disabled={avatarLoading}
+                  className="w-full flex items-center justify-center gap-2 font-normal py-2 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm mt-2"
+                  style={{ backgroundColor: colors.error, color: "white" }}
+                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = `${colors.error}dd`}
+                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.error}
+                >
+                  <DeleteIcon sx={{ fontSize: 18 }} />
+                  Delete Avatar
+                </button>
+              )}
             </div>
 
-            {/* Upload Input */}
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleAvatarUpload}
-              className="hidden"
-            />
+            {/* Divider */}
+            <div style={{ borderTop: `1px solid ${colors.border}` }}></div>
 
-            {/* Upload Button */}
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              disabled={avatarLoading}
-              className="w-full flex items-center justify-center gap-2 font-normal py-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{ backgroundColor: colors.accent, color: "white" }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accentHover}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.accent}
-            >
-              <CloudUploadIcon sx={{ fontSize: 20 }} />
-              {avatarLoading ? "Uploading..." : "Upload Avatar"}
-            </button>
+            {/* Profile Information */}
+            <div>
+              <h3 className="text-lg font-light mb-4" style={{ color: colors.text }}>Profile Information</h3>
 
-            {/* Delete Button */}
-            {avatarUrl && (
+              {/* Username (Read-only) */}
+              <div className="mb-4">
+                <label className="block font-light mb-2" style={{ color: colors.textSecondary }}>
+                  Username
+                </label>
+                <input
+                  type="text"
+                  value={username}
+                  disabled
+                  className="w-full px-4 py-3 rounded-xl border-2 outline-none font-light opacity-60"
+                  style={{
+                    backgroundColor: colors.background,
+                    color: colors.text,
+                    borderColor: colors.border,
+                  }}
+                />
+              </div>
+
+              {/* First Name */}
+              <div className="mb-4">
+                <label className="block font-light mb-2" style={{ color: colors.textSecondary }}>
+                  First Name
+                </label>
+                <input
+                  type="text"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl border-2 outline-none transition-colors font-light"
+                  style={{
+                    backgroundColor: colors.background,
+                    color: colors.text,
+                    borderColor: colors.border,
+                  }}
+                  placeholder="Enter your first name"
+                />
+              </div>
+
+              {/* Last Name */}
+              <div className="mb-4">
+                <label className="block font-light mb-2" style={{ color: colors.textSecondary }}>
+                  Last Name
+                </label>
+                <input
+                  type="text"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl border-2 outline-none transition-colors font-light"
+                  style={{
+                    backgroundColor: colors.background,
+                    color: colors.text,
+                    borderColor: colors.border,
+                  }}
+                  placeholder="Enter your last name"
+                />
+              </div>
+
+              {/* Email */}
+              <div className="mb-6">
+                <label className="block font-light mb-2" style={{ color: colors.textSecondary }}>
+                  Email
+                </label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl border-2 outline-none transition-colors font-light"
+                  style={{
+                    backgroundColor: colors.background,
+                    color: colors.text,
+                    borderColor: colors.border,
+                  }}
+                  placeholder="Enter your email"
+                />
+              </div>
+
+              {/* Save Profile Button */}
               <button
-                onClick={handleAvatarDelete}
-                disabled={avatarLoading}
-                className="w-full flex items-center justify-center gap-2 font-normal py-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{ backgroundColor: colors.error, color: "white" }}
-                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = `${colors.error}dd`}
-                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.error}
+                onClick={handleUpdateProfile}
+                disabled={userLoading}
+                className="w-full font-normal py-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed mb-4"
+                style={{ backgroundColor: colors.accent, color: "white" }}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accentHover}
+                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.accent}
               >
-                <DeleteIcon sx={{ fontSize: 20 }} />
-                Delete Avatar
+                {userLoading ? "Saving..." : "Save Profile"}
               </button>
-            )}
+
+              {/* Change Password Section */}
+              <button
+                onClick={() => setShowPasswordSection(!showPasswordSection)}
+                className="w-full font-normal py-3 rounded-xl transition-colors"
+                style={{ backgroundColor: colors.background, color: colors.accent }}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = `${colors.background}dd`}
+                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.background}
+              >
+                {showPasswordSection ? "Hide" : "Change Password"}
+              </button>
+
+              {/* Password Message */}
+              {passwordMessage && (
+                <div
+                  className="mt-4 p-4 rounded-xl"
+                  style={{
+                    backgroundColor:
+                      passwordMessageType === "success" ? `${colors.success}20` : `${colors.error}20`,
+                    color: passwordMessageType === "success" ? colors.success : colors.error,
+                    border:
+                      passwordMessageType === "success"
+                        ? `1px solid ${colors.success}40`
+                        : `1px solid ${colors.error}40`,
+                  }}
+                >
+                  {passwordMessage}
+                </div>
+              )}
+
+              {/* Change Password Form */}
+              {showPasswordSection && (
+                <div className="mt-4 space-y-4 p-4 rounded-xl" style={{ backgroundColor: colors.background }}>
+                  {/* Old Password */}
+                  <div>
+                    <label className="block font-light mb-2" style={{ color: colors.textSecondary }}>
+                      Current Password
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showOldPassword ? "text" : "password"}
+                        value={oldPassword}
+                        onChange={(e) => setOldPassword(e.target.value)}
+                        className="w-full px-4 py-3 pr-12 rounded-lg border-2 outline-none transition-colors font-light"
+                        style={{
+                          backgroundColor: colors.surface,
+                          color: colors.text,
+                          borderColor: colors.border,
+                        }}
+                        placeholder="Enter current password"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowOldPassword(!showOldPassword)}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 transition-colors w-9 h-9 rounded-lg flex items-center justify-center"
+                        style={{ backgroundColor: colors.background, color: colors.textSecondary }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.backgroundColor = colors.accent;
+                          e.currentTarget.style.color = "white";
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.backgroundColor = colors.background;
+                          e.currentTarget.style.color = colors.textSecondary;
+                        }}
+                      >
+                        {showOldPassword ? <VisibilityOff /> : <Visibility />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* New Password */}
+                  <div>
+                    <label className="block font-light mb-2" style={{ color: colors.textSecondary }}>
+                      New Password
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showNewPassword ? "text" : "password"}
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        className="w-full px-4 py-3 pr-12 rounded-lg border-2 outline-none transition-colors font-light"
+                        style={{
+                          backgroundColor: colors.surface,
+                          color: colors.text,
+                          borderColor: colors.border,
+                        }}
+                        placeholder="Enter new password"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowNewPassword(!showNewPassword)}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 transition-colors w-9 h-9 rounded-lg flex items-center justify-center"
+                        style={{ backgroundColor: colors.background, color: colors.textSecondary }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.backgroundColor = colors.accent;
+                          e.currentTarget.style.color = "white";
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.backgroundColor = colors.background;
+                          e.currentTarget.style.color = colors.textSecondary;
+                        }}
+                      >
+                        {showNewPassword ? <VisibilityOff /> : <Visibility />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Confirm Password */}
+                  <div>
+                    <label className="block font-light mb-2" style={{ color: colors.textSecondary }}>
+                      Confirm New Password
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showConfirmPassword ? "text" : "password"}
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        className="w-full px-4 py-3 pr-12 rounded-lg border-2 outline-none transition-colors font-light"
+                        style={{
+                          backgroundColor: colors.surface,
+                          color: colors.text,
+                          borderColor: colors.border,
+                        }}
+                        placeholder="Confirm new password"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 transition-colors w-9 h-9 rounded-lg flex items-center justify-center"
+                        style={{ backgroundColor: colors.background, color: colors.textSecondary }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.backgroundColor = colors.accent;
+                          e.currentTarget.style.color = "white";
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.backgroundColor = colors.background;
+                          e.currentTarget.style.color = colors.textSecondary;
+                        }}
+                      >
+                        {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Change Password Button */}
+                  <button
+                    onClick={handleChangePassword}
+                    disabled={passwordLoading || !oldPassword || !newPassword || !confirmPassword}
+                    className="w-full font-normal py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    style={{ backgroundColor: colors.accent, color: "white" }}
+                    onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accentHover}
+                    onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.accent}
+                  >
+                    {passwordLoading ? "Changing..." : "Change Password"}
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 

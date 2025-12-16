@@ -40,6 +40,8 @@ const Dashboard = () => {
   const { colors } = useThemedStyles();
   const { darkMode } = useTheme();
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [portfolioData, setPortfolioData] = useState({
     binance: 0,
     testnet: 0,
@@ -54,6 +56,7 @@ const Dashboard = () => {
   useEffect(() => {
     fetchDashboardData();
     fetchAvatar();
+    fetchUserProfile();
   }, []);
 
   const fetchAvatar = async () => {
@@ -75,6 +78,27 @@ const Dashboard = () => {
       }
     } catch (err) {
       console.error("Failed to fetch avatar:", err);
+    }
+  };
+
+  const fetchUserProfile = async () => {
+    const token = localStorage.getItem("authToken");
+    if (!token) return;
+
+    try {
+      const response = await fetch("http://127.0.0.1:8000/user/profile", {
+        headers: {
+          Authorization: `Token ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setFirstName(data.first_name || "");
+        setLastName(data.last_name || "");
+      }
+    } catch (err) {
+      console.error("Failed to fetch user profile:", err);
     }
   };
 
@@ -330,7 +354,9 @@ const Dashboard = () => {
                 <div style={{ fontSize: "20px" }}>👤</div>
               )}
             </div>
-            <span className="font-light" style={{ color: colors.text }}>Name Surname</span>
+            <span className="font-light" style={{ color: colors.text }}>
+              {`${firstName || ""} ${lastName || ""}`.trim() || "Name Surname"}
+            </span>
             <div className="relative">
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
