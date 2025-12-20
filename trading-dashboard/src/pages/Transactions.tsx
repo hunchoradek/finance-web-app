@@ -370,39 +370,51 @@ const Transactions = () => {
   );
 
   return (
-    <div className="px-8 max-w-full overflow-x-hidden">
+    <div className="w-full h-full px-0 md:px-8 overflow-x-hidden">
+      {/* Mobile burger menu button */}
+      <div className="lg:hidden flex items-center gap-2 mb-4 px-4 pt-4">
+        <button
+          onClick={() => window.dispatchEvent(new CustomEvent('toggle-sidebar'))}
+          className="p-2 rounded-lg transition-colors flex-shrink-0"
+          style={{ backgroundColor: colors.surface, color: colors.text }}
+        >
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
       {/* Header */}
-      <div className="flex items-center justify-between mb-8 px-8 pt-8">
-        <h1 className="text-3xl font-light flex items-center gap-3" style={{ color: colors.text }}>
-          <ReceiptLongIcon sx={{ fontSize: 32 }} />
+      <div className="flex flex-col md:flex-row items-center justify-between mb-6 md:mb-8 px-4 md:px-8 pt-4 md:pt-8 gap-4">
+        <h1 className="text-2xl md:text-3xl font-light flex items-center gap-2 md:gap-3" style={{ color: colors.text }}>
+          <ReceiptLongIcon sx={{ fontSize: 28 }} />
           Transactions
         </h1>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 md:gap-4 w-full md:w-auto">
           {/* Search button */}
           <button 
-            className="w-12 h-12 rounded-xl flex items-center justify-center transition-colors"
+            className="w-10 h-10 md:w-12 md:h-12 rounded-xl flex items-center justify-center transition-colors flex-shrink-0"
             style={{ backgroundColor: colors.surface }}
             onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accent}
             onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.surface}
           >
-            <SearchIcon sx={{ fontSize: 24, color: colors.text }} />
+            <SearchIcon sx={{ fontSize: 22, color: colors.text }} />
           </button>
           {/* Profile */}
-          <div className="flex items-center gap-3 px-4 py-2 rounded-xl" style={{ backgroundColor: colors.surface }}>
-            <div className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center" style={{ backgroundColor: colors.textSecondary }}>
+          <div className="flex items-center gap-2 md:gap-3 px-3 md:px-4 py-2 rounded-xl flex-1 md:flex-none min-w-0" style={{ backgroundColor: colors.surface }}>
+            <div className="w-8 h-8 md:w-10 md:h-10 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0" style={{ backgroundColor: colors.textSecondary }}>
               {avatarUrl ? (
                 <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" />
               ) : (
-                <div style={{ fontSize: "20px" }}>👤</div>
+                <div style={{ fontSize: "16px" }}>👤</div>
               )}
             </div>
-            <span className="font-light" style={{ color: colors.text }}>
+            <span className="font-light text-sm md:text-base truncate" style={{ color: colors.text }}>
               {`${firstName || ""} ${lastName || ""}`.trim() || "Name Surname"}
             </span>
-            <div className="relative">
+            <div className="relative ml-auto md:ml-0">
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="transition-colors w-8 h-8 rounded-lg flex items-center justify-center"
+                className="transition-colors w-7 h-7 md:w-8 md:h-8 rounded-lg flex items-center justify-center flex-shrink-0"
                 style={{ backgroundColor: colors.surface }}
                 onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accent}
                 onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.surface}
@@ -452,9 +464,9 @@ const Transactions = () => {
 
       <div>
         {/* Filters */}
-        <div className="flex flex-wrap gap-4 mb-6">
+        <div className="flex flex-wrap gap-3 md:gap-4 mb-6 px-4 md:px-0">
           {/* Exchange Filter */}
-          <div className="flex items-center gap-2 rounded-xl px-4 py-2" style={{ backgroundColor: colors.surface }}>
+          <div className="flex items-center gap-2 rounded-xl px-4 py-2 w-full sm:w-auto" style={{ backgroundColor: colors.surface }}>
             <span className="text-sm" style={{ color: colors.textSecondary }}>Exchange</span>
             <select
               key={`exchange-${darkMode}`}
@@ -480,7 +492,7 @@ const Transactions = () => {
           </div>
 
           {/* Date Filter */}
-          <div className="flex items-center gap-2 rounded-xl px-4 py-2" style={{ backgroundColor: colors.surface }}>
+          <div className="flex items-center gap-2 rounded-xl px-4 py-2 w-full sm:w-auto" style={{ backgroundColor: colors.surface }}>
             <span className="text-sm" style={{ color: colors.textSecondary }}>Date</span>
             <select
               key={`date-${darkMode}`}
@@ -509,7 +521,7 @@ const Transactions = () => {
           </div>
 
           {/* Asset Filter */}
-          <div className="flex items-center gap-2 rounded-xl px-4 py-2" style={{ backgroundColor: colors.surface }}>
+          <div className="flex items-center gap-2 rounded-xl px-4 py-2 w-full sm:w-auto" style={{ backgroundColor: colors.surface }}>
             <span className="text-sm" style={{ color: colors.textSecondary }}>Asset</span>
             <select
               key={`asset-${darkMode}`}
@@ -533,11 +545,12 @@ const Transactions = () => {
 
         {/* Transactions Table */}
         <div className="rounded-2xl overflow-hidden" style={{ backgroundColor: colors.surface }}>
-          <table className="w-full">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[980px]">
             <thead>
               <tr style={{ borderBottom: `1px solid ${colors.border}` }}>
                 <th
-                  className="text-left px-6 py-4 font-normal text-sm cursor-pointer transition-colors"
+                  className="text-left px-3 sm:px-6 py-3 sm:py-4 font-normal text-sm cursor-pointer transition-colors"
                   style={{ color: colors.textSecondary }}
                   onClick={() => handleSort("type")}
                   onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
@@ -554,7 +567,7 @@ const Transactions = () => {
                   </div>
                 </th>
                 <th
-                  className="text-left px-6 py-4 font-normal text-sm cursor-pointer transition-colors"
+                  className="text-left px-3 sm:px-6 py-3 sm:py-4 font-normal text-sm cursor-pointer transition-colors"
                   style={{ color: colors.textSecondary }}
                   onClick={() => handleSort("asset")}
                   onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
@@ -571,7 +584,7 @@ const Transactions = () => {
                   </div>
                 </th>
                 <th
-                  className="text-left px-6 py-4 font-normal text-sm cursor-pointer transition-colors"
+                  className="text-left px-3 sm:px-6 py-3 sm:py-4 font-normal text-sm cursor-pointer transition-colors"
                   style={{ color: colors.textSecondary }}
                   onClick={() => handleSort("price")}
                   onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
@@ -588,7 +601,7 @@ const Transactions = () => {
                   </div>
                 </th>
                 <th
-                  className="text-left px-6 py-4 font-normal text-sm cursor-pointer transition-colors"
+                  className="text-left px-3 sm:px-6 py-3 sm:py-4 font-normal text-sm cursor-pointer transition-colors"
                   style={{ color: colors.textSecondary }}
                   onClick={() => handleSort("amount")}
                   onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
@@ -605,7 +618,7 @@ const Transactions = () => {
                   </div>
                 </th>
                 <th
-                  className="text-left px-6 py-4 font-normal text-sm cursor-pointer transition-colors"
+                  className="text-left px-3 sm:px-6 py-3 sm:py-4 font-normal text-sm cursor-pointer transition-colors"
                   style={{ color: colors.textSecondary }}
                   onClick={() => handleSort("status")}
                   onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
@@ -622,7 +635,7 @@ const Transactions = () => {
                   </div>
                 </th>
                 <th
-                  className="text-left px-6 py-4 font-normal text-sm cursor-pointer transition-colors"
+                  className="text-left px-3 sm:px-6 py-3 sm:py-4 font-normal text-sm cursor-pointer transition-colors"
                   style={{ color: colors.textSecondary }}
                   onClick={() => handleSort("time")}
                   onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
@@ -639,7 +652,7 @@ const Transactions = () => {
                   </div>
                 </th>
                 <th
-                  className="text-left px-6 py-4 font-normal text-sm cursor-pointer transition-colors"
+                  className="text-left px-3 sm:px-6 py-3 sm:py-4 font-normal text-sm cursor-pointer transition-colors"
                   style={{ color: colors.textSecondary }}
                   onClick={() => handleSort("exchange")}
                   onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
@@ -655,7 +668,7 @@ const Transactions = () => {
                       ))}
                   </div>
                 </th>
-                <th className="text-right px-6 py-4 font-normal text-sm" style={{ color: colors.textSecondary }}></th>
+                <th className="text-right px-3 sm:px-6 py-3 sm:py-4 font-normal text-sm" style={{ color: colors.textSecondary }}></th>
               </tr>
             </thead>
             <tbody>
@@ -680,7 +693,7 @@ const Transactions = () => {
                     onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.background}
                     onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                   >
-                    <td className="px-6 py-4">
+                    <td className="px-3 sm:px-6 py-3 sm:py-4">
                       <span
                         className="font-normal"
                         style={{
@@ -690,10 +703,10 @@ const Transactions = () => {
                         {transaction.side === "BUY" ? "Buy" : "Sell"}
                       </span>
                     </td>
-                    <td className="px-6 py-4 font-normal" style={{ color: colors.text }}>
+                    <td className="px-3 sm:px-6 py-3 sm:py-4 font-normal" style={{ color: colors.text }}>
                       {getAssetFromSymbol(transaction.symbol)}
                     </td>
-                    <td className="px-6 py-4" style={{ color: colors.text }}>
+                    <td className="px-3 sm:px-6 py-3 sm:py-4" style={{ color: colors.text }}>
                       $
                       {transaction.price === "0.00000000" ||
                       parseFloat(transaction.price) === 0
@@ -706,10 +719,10 @@ const Transactions = () => {
                           })
                         : parseFloat(transaction.price).toLocaleString()}
                     </td>
-                    <td className="px-6 py-4" style={{ color: colors.text }}>
+                    <td className="px-3 sm:px-6 py-3 sm:py-4" style={{ color: colors.text }}>
                       {parseFloat(transaction.executedQty).toFixed(4)}
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-3 sm:px-6 py-3 sm:py-4">
                       <span
                         className="px-3 py-1 rounded-full text-xs"
                         style={{
@@ -728,13 +741,13 @@ const Transactions = () => {
                         {transaction.status}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-sm" style={{ color: colors.textSecondary }}>
+                    <td className="px-3 sm:px-6 py-3 sm:py-4 text-sm" style={{ color: colors.textSecondary }}>
                       {formatDate(transaction.time)}
                     </td>
-                    <td className="px-6 py-4 text-sm" style={{ color: colors.textSecondary }}>
+                    <td className="px-3 sm:px-6 py-3 sm:py-4 text-sm" style={{ color: colors.textSecondary }}>
                       {transaction.exchange}
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-3 sm:px-6 py-3 sm:py-4 text-right">
                       <button
                         key={`btn-${transaction.orderId}-${transaction.exchange}-${darkMode}`}
                         onClick={() => handleViewDetails(transaction)}
@@ -756,7 +769,8 @@ const Transactions = () => {
                 ))
               )}
             </tbody>
-          </table>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -798,7 +812,7 @@ const Transactions = () => {
             </div>
 
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="rounded-lg p-4" style={{ backgroundColor: colors.background }}>
                   <div className="text-sm mb-1" style={{ color: colors.textSecondary }}>Order ID</div>
                   <div className="font-normal" style={{ color: colors.text }}>
@@ -818,7 +832,7 @@ const Transactions = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="rounded-lg p-4" style={{ backgroundColor: colors.background }}>
                   <div className="text-sm mb-1" style={{ color: colors.textSecondary }}>Symbol</div>
                   <div className="font-normal" style={{ color: colors.text }}>
@@ -833,7 +847,7 @@ const Transactions = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="rounded-lg p-4" style={{ backgroundColor: colors.background }}>
                   <div className="text-sm mb-1" style={{ color: colors.textSecondary }}>Price</div>
                   <div className="font-normal" style={{ color: colors.text }}>
@@ -858,7 +872,7 @@ const Transactions = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="rounded-lg p-4" style={{ backgroundColor: colors.background }}>
                   <div className="text-sm mb-1" style={{ color: colors.textSecondary }}>
                     Executed Quantity
@@ -904,7 +918,7 @@ const Transactions = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="rounded-lg p-4" style={{ backgroundColor: colors.background }}>
                   <div className="text-sm mb-1" style={{ color: colors.textSecondary }}>Order Time</div>
                   <div className="text-sm" style={{ color: colors.text }}>

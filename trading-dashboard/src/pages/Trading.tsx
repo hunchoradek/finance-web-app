@@ -283,39 +283,52 @@ const Trading = () => {
     orderBook.asks.length > 0 ? parseFloat(orderBook.asks[0][0]) : 0;
 
   return (
-    <div className="px-8 max-w-full overflow-x-hidden">
+    <div className="w-full h-full px-0 md:px-8 overflow-x-hidden">
+      {/* Mobile burger menu button */}
+      <div className="lg:hidden flex items-center gap-2 mb-4 px-4 pt-4">
+        <button
+          onClick={() => window.dispatchEvent(new CustomEvent('toggle-sidebar'))}
+          className="p-2 rounded-lg transition-colors flex-shrink-0"
+          style={{ backgroundColor: colors.surface, color: colors.text }}
+        >
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
       {/* Header */}
-      <div className="flex items-center justify-between mb-8 px-8 pt-8">
-        <h1 className="text-3xl font-light flex items-center gap-3" style={{ color: colors.text }}>
-          <TrendingUpIcon sx={{ fontSize: 32, color: "inherit" }} />
+      <div className="flex flex-col md:flex-row items-center justify-between mb-6 md:mb-8 px-4 md:px-8 pt-4 md:pt-8 gap-4">
+        <h1 className="text-2xl md:text-3xl font-light flex items-center gap-2 md:gap-3" style={{ color: colors.text }}>
+          <TrendingUpIcon sx={{ fontSize: 28, color: "inherit" }} />
           Trading
         </h1>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 md:gap-4 w-full md:w-auto">
           {/* Search button */}
           <button
-            className="w-12 h-12 rounded-xl flex items-center justify-center transition-colors"
+            className="w-10 h-10 md:w-12 md:h-12 rounded-xl flex items-center justify-center transition-colors flex-shrink-0"
             style={{ backgroundColor: colors.surface }}
+            onClick={() => window.dispatchEvent(new Event("global-search:open"))}
             onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accent}
             onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.surface}
           >
-            <SearchIcon sx={{ fontSize: 24, color: colors.text }} />
+            <SearchIcon sx={{ fontSize: 22, color: colors.text }} />
           </button>
           {/* Profile */}
-          <div className="flex items-center gap-3 px-4 py-2 rounded-xl" style={{ backgroundColor: colors.surface }}>
-            <div className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center" style={{ backgroundColor: colors.textSecondary }}>
+          <div className="flex items-center gap-2 md:gap-3 px-3 md:px-4 py-2 rounded-xl flex-1 md:flex-none min-w-0" style={{ backgroundColor: colors.surface }}>
+            <div className="w-8 h-8 md:w-10 md:h-10 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0" style={{ backgroundColor: colors.textSecondary }}>
               {avatarUrl ? (
                 <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" />
               ) : (
-                <div style={{ fontSize: "20px" }}>👤</div>
+                <div style={{ fontSize: "16px" }}>👤</div>
               )}
             </div>
-            <span className="font-light" style={{ color: colors.text }}>
+            <span className="font-light text-sm md:text-base truncate" style={{ color: colors.text }}>
               {`${firstName || ""} ${lastName || ""}`.trim() || "Name Surname"}
             </span>
-            <div className="relative">
+            <div className="relative ml-auto md:ml-0">
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="transition-colors w-8 h-8 rounded-lg flex items-center justify-center"
+                className="transition-colors w-7 h-7 md:w-8 md:h-8 rounded-lg flex items-center justify-center flex-shrink-0"
                 style={{ backgroundColor: colors.surface }}
                 onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accent}
                 onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.surface}
@@ -364,7 +377,7 @@ const Trading = () => {
       </div>
 
       {/* Notification */}
-      <div>
+      <div className="px-4 md:px-0">
         {notification && (
           <div
             className="mb-6 p-4 rounded-lg"

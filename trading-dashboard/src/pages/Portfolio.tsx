@@ -333,49 +333,61 @@ const Portfolio = () => {
   };
 
   return (
-    <div className="px-8 max-w-full overflow-x-hidden">
+    <div className="w-full h-full px-0 md:px-8 overflow-x-hidden">
+      {/* Mobile burger menu button */}
+      <div className="lg:hidden flex items-center gap-2 mb-4 px-4 pt-4">
+        <button
+          onClick={() => window.dispatchEvent(new CustomEvent('toggle-sidebar'))}
+          className="p-2 rounded-lg transition-colors flex-shrink-0"
+          style={{ backgroundColor: colors.surface, color: colors.text }}
+        >
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
       {/* Header */}
-      <div className="flex items-center justify-between mb-8 px-8 pt-8">
-        <h1 className="text-3xl font-light flex items-center gap-3" style={{ color: colors.text }}>
-          <AccountBalanceWalletIcon sx={{ fontSize: 32 }} />
+      <div className="flex flex-col md:flex-row items-center justify-between mb-6 md:mb-8 px-4 md:px-8 pt-4 md:pt-8 gap-4">
+        <h1 className="text-2xl md:text-3xl font-light flex items-center gap-2 md:gap-3" style={{ color: colors.text }}>
+          <AccountBalanceWalletIcon sx={{ fontSize: 28 }} />
           Wallet
         </h1>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 md:gap-4 w-full md:w-auto">
           {/* Refresh button */}
           <button
             onClick={fetchBalances}
-            className="w-12 h-12 rounded-xl flex items-center justify-center transition-colors"
+            className="w-10 h-10 md:w-12 md:h-12 rounded-xl flex items-center justify-center transition-colors flex-shrink-0"
             style={{ backgroundColor: colors.surface }}
             onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accent}
             onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.surface}
           >
-            <RefreshIcon sx={{ fontSize: 24, color: colors.text }} />
+            <RefreshIcon sx={{ fontSize: 22, color: colors.text }} />
           </button>
           {/* Search button */}
           <button 
-            className="w-12 h-12 rounded-xl flex items-center justify-center transition-colors"
+            className="w-10 h-10 md:w-12 md:h-12 rounded-xl flex items-center justify-center transition-colors flex-shrink-0"
             style={{ backgroundColor: colors.surface }}
             onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accent}
             onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.surface}
           >
-            <SearchIcon sx={{ fontSize: 24, color: colors.text }} />
+            <SearchIcon sx={{ fontSize: 22, color: colors.text }} />
           </button>
           {/* Profile */}
-          <div className="flex items-center gap-3 px-4 py-2 rounded-xl" style={{ backgroundColor: colors.surface }}>
-            <div className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center" style={{ backgroundColor: colors.textSecondary }}>
+          <div className="flex items-center gap-2 md:gap-3 px-3 md:px-4 py-2 rounded-xl flex-1 md:flex-none min-w-0" style={{ backgroundColor: colors.surface }}>
+            <div className="w-8 h-8 md:w-10 md:h-10 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0" style={{ backgroundColor: colors.textSecondary }}>
               {avatarUrl ? (
                 <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" />
               ) : (
-                <div style={{ fontSize: "20px" }}>👤</div>
+                <div style={{ fontSize: "16px" }}>👤</div>
               )}
             </div>
-            <span className="font-light" style={{ color: colors.text }}>
+            <span className="font-light text-sm md:text-base truncate" style={{ color: colors.text }}>
               {`${firstName || ""} ${lastName || ""}`.trim() || "Name Surname"}
             </span>
-            <div className="relative">
+            <div className="relative ml-auto md:ml-0">
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="transition-colors w-8 h-8 rounded-lg flex items-center justify-center"
+                className="transition-colors w-7 h-7 md:w-8 md:h-8 rounded-lg flex items-center justify-center flex-shrink-0"
                 style={{ backgroundColor: colors.surface }}
                 onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accent}
                 onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.surface}
@@ -425,11 +437,11 @@ const Portfolio = () => {
 
       <div>
         {/* Exchange Selector */}
-        <div className="mb-6">
+        <div className="mb-6 px-4 md:px-0">
           <select
             value={selectedExchange}
             onChange={(e) => setSelectedExchange(e.target.value)}
-            className="px-4 py-3 rounded-xl focus:outline-none"
+            className="w-full sm:w-auto px-4 py-3 rounded-xl focus:outline-none"
             style={{ 
               backgroundColor: colors.surface, 
               color: colors.text,
@@ -444,17 +456,17 @@ const Portfolio = () => {
         </div>
 
         {/* Current Balance Section */}
-        <div className="rounded-2xl p-8 mb-6" style={{ backgroundColor: colors.surface }}>
-          <div className="flex items-center justify-between mb-6">
+        <div className="rounded-2xl p-6 md:p-8 mb-6" style={{ backgroundColor: colors.surface }}>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <h2 className="text-xl font-light" style={{ color: colors.text }}>
               Current Balance
             </h2>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {(["USD", "EUR", "PLN"] as const).map((curr) => (
                 <button
                   key={curr}
                   onClick={() => setCurrency(curr)}
-                  className="px-4 py-2 rounded-lg transition-colors"
+                  className="px-3 sm:px-4 py-2 rounded-lg transition-colors"
                   style={{
                     backgroundColor: currency === curr ? colors.accent : colors.background,
                     color: currency === curr ? 'white' : colors.textSecondary
@@ -482,11 +494,11 @@ const Portfolio = () => {
             </div>
           ) : (
             <>
-              <div className="text-5xl font-light mb-4" style={{ color: colors.text }}>
+              <div className="text-3xl sm:text-5xl font-light mb-4" style={{ color: colors.text }}>
                 {formatCurrency(totalValue)}
               </div>
               <div
-                className="flex items-center gap-2 text-xl"
+                className="flex flex-wrap items-center gap-2 text-lg sm:text-xl"
                 style={{
                   color: totalChangePercent >= 0 ? colors.success : colors.error
                 }}
@@ -508,7 +520,7 @@ const Portfolio = () => {
 
         {/* Assets Section */}
         <div className="rounded-2xl p-6" style={{ backgroundColor: colors.surface }}>
-          <h2 className="text-2xl font-light mb-6" style={{ color: colors.text }}>Assets</h2>
+          <h2 className="text-xl sm:text-2xl font-light mb-6" style={{ color: colors.text }}>Assets</h2>
 
           {loading ? (
             <div className="text-center py-8" style={{ color: colors.textSecondary }}>
@@ -520,11 +532,11 @@ const Portfolio = () => {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full min-w-[900px]">
                 <thead>
                   <tr style={{ borderBottom: `1px solid ${colors.border}` }}>
                     <th
-                      className="text-left px-4 py-4 font-normal text-sm cursor-pointer transition-colors"
+                      className="text-left px-3 sm:px-4 py-3 sm:py-4 font-normal text-sm cursor-pointer transition-colors"
                       style={{ color: colors.textSecondary }}
                       onClick={() => handleSort("asset")}
                       onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
@@ -541,7 +553,7 @@ const Portfolio = () => {
                       </div>
                     </th>
                     <th
-                      className="text-left px-4 py-4 font-normal text-sm cursor-pointer transition-colors"
+                      className="text-left px-3 sm:px-4 py-3 sm:py-4 font-normal text-sm cursor-pointer transition-colors"
                       style={{ color: colors.textSecondary }}
                       onClick={() => handleSort("amount")}
                       onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
@@ -558,7 +570,7 @@ const Portfolio = () => {
                       </div>
                     </th>
                     <th
-                      className="text-left px-4 py-4 font-normal text-sm cursor-pointer transition-colors"
+                      className="text-left px-3 sm:px-4 py-3 sm:py-4 font-normal text-sm cursor-pointer transition-colors"
                       style={{ color: colors.textSecondary }}
                       onClick={() => handleSort("price")}
                       onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
@@ -575,7 +587,7 @@ const Portfolio = () => {
                       </div>
                     </th>
                     <th
-                      className="text-left px-4 py-4 font-normal text-sm cursor-pointer transition-colors"
+                      className="text-left px-3 sm:px-4 py-3 sm:py-4 font-normal text-sm cursor-pointer transition-colors"
                       style={{ color: colors.textSecondary }}
                       onClick={() => handleSort("value")}
                       onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
@@ -592,7 +604,7 @@ const Portfolio = () => {
                       </div>
                     </th>
                     <th
-                      className="text-left px-4 py-4 font-normal text-sm cursor-pointer transition-colors"
+                      className="text-left px-3 sm:px-4 py-3 sm:py-4 font-normal text-sm cursor-pointer transition-colors"
                       style={{ color: colors.textSecondary }}
                       onClick={() => handleSort("performance")}
                       onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
@@ -619,7 +631,7 @@ const Portfolio = () => {
                       onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.background}
                       onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                     >
-                      <td className="px-4 py-4">
+                      <td className="px-3 sm:px-4 py-3 sm:py-4">
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-full flex items-center justify-center font-normal" style={{ backgroundColor: colors.accent, color: 'white' }}>
                             {asset.asset.substring(0, 2)}
@@ -629,16 +641,16 @@ const Portfolio = () => {
                           </span>
                         </div>
                       </td>
-                      <td className="px-4 py-4" style={{ color: colors.text }}>
+                      <td className="px-3 sm:px-4 py-3 sm:py-4" style={{ color: colors.text }}>
                         {asset.amount.toFixed(6)}
                       </td>
-                      <td className="px-4 py-4" style={{ color: colors.text }}>
+                      <td className="px-3 sm:px-4 py-3 sm:py-4" style={{ color: colors.text }}>
                         {formatCurrency(asset.price)}
                       </td>
-                      <td className="px-4 py-4 font-normal" style={{ color: colors.text }}>
+                      <td className="px-3 sm:px-4 py-3 sm:py-4 font-normal" style={{ color: colors.text }}>
                         {formatCurrency(asset.value)}
                       </td>
-                      <td className="px-4 py-4">
+                      <td className="px-3 sm:px-4 py-3 sm:py-4">
                         <div
                           className="flex items-center gap-1"
                           style={{

@@ -76,9 +76,11 @@ function App() {
 function AppContent({ onLogout }: { onLogout: () => void }) {
   const { darkMode, colors } = useTheme();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   useEffect(() => {
     const handleOpen = () => setIsSearchOpen(true);
+    const handleToggleSidebar = () => setIsSidebarOpen(prev => !prev);
     const handleShortcut = (e: KeyboardEvent) => {
       const isMac = /Mac|iPod|iPhone|iPad/.test(navigator.platform);
       if ((isMac ? e.metaKey : e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -88,22 +90,24 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
     };
 
     window.addEventListener("global-search:open", handleOpen);
+    window.addEventListener("toggle-sidebar", handleToggleSidebar);
     window.addEventListener("keydown", handleShortcut);
     return () => {
       window.removeEventListener("global-search:open", handleOpen);
+      window.removeEventListener("toggle-sidebar", handleToggleSidebar);
       window.removeEventListener("keydown", handleShortcut);
     };
   }, []);
 
   return (
     <div
-      className={`min-h-screen font-roboto ${darkMode ? "dark" : "light"}`}
+      className={`min-h-screen w-full font-roboto ${darkMode ? "dark" : "light"}`}
       style={{ backgroundColor: colors.background }}
     >
-      <div className="flex w-full">
-        <Sidebar onLogout={onLogout} />
+      <div className="flex w-full min-h-screen">
+        <Sidebar onLogout={onLogout} isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
         <main
-          className="w-[80vw] ml-[20vw] p-8 min-h-screen"
+          className="w-full lg:w-[80vw] lg:ml-[20vw] p-4 md:p-8 min-h-screen"
           style={{ backgroundColor: colors.background }}
         >
           <Routes>

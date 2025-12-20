@@ -500,17 +500,29 @@ const Market = () => {
   };
 
   return (
-    <div className="px-8 max-w-full overflow-x-hidden">
+    <div className="w-full h-full px-0 md:px-8 overflow-x-hidden">
+      {/* Mobile burger menu button */}
+      <div className="lg:hidden flex items-center gap-2 mb-4 px-4 pt-4">
+        <button
+          onClick={() => window.dispatchEvent(new CustomEvent('toggle-sidebar'))}
+          className="p-2 rounded-lg transition-colors flex-shrink-0"
+          style={{ backgroundColor: colors.surface, color: colors.text }}
+        >
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
       {/* Header */}
-      <div className="flex items-center justify-between mb-8 px-8 pt-8">
-        <h1 className="text-3xl font-light flex items-center gap-3" style={{ color: colors.text }}>
-          <ShowChartIcon sx={{ fontSize: 32 }} />
+      <div className="flex flex-col md:flex-row items-center justify-between mb-6 md:mb-8 px-4 md:px-8 pt-4 md:pt-8 gap-4">
+        <h1 className="text-2xl md:text-3xl font-light flex items-center gap-2 md:gap-3" style={{ color: colors.text }}>
+          <ShowChartIcon sx={{ fontSize: 28 }} />
           Market Data
         </h1>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 md:gap-4 w-full md:w-auto">
           {/* Search button */}
           <button 
-            className="w-12 h-12 rounded-xl flex items-center justify-center transition-colors"
+            className="w-10 h-10 md:w-12 md:h-12 rounded-xl flex items-center justify-center transition-colors flex-shrink-0"
             style={{ backgroundColor: colors.surface }}
             onClick={() => window.dispatchEvent(new Event("global-search:open"))}
             onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.accent}
@@ -519,18 +531,18 @@ const Market = () => {
             <SearchIcon sx={{ fontSize: 24, color: colors.text }} />
           </button>
           {/* Profile */}
-          <div className="flex items-center gap-3 px-4 py-2 rounded-xl" style={{ backgroundColor: colors.surface }}>
-            <div className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center" style={{ backgroundColor: colors.textSecondary }}>
+          <div className="flex items-center gap-2 md:gap-3 px-3 md:px-4 py-2 rounded-xl flex-1 md:flex-none min-w-0" style={{ backgroundColor: colors.surface }}>
+            <div className="w-8 h-8 md:w-10 md:h-10 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0" style={{ backgroundColor: colors.textSecondary }}>
               {avatarUrl ? (
                 <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" />
               ) : (
                 <div style={{ fontSize: "20px" }}>👤</div>
               )}
             </div>
-            <span className="font-light" style={{ color: colors.text }}>
+            <span className="font-light text-sm md:text-base truncate" style={{ color: colors.text }}>
               {`${firstName || ""} ${lastName || ""}`.trim() || "Name Surname"}
             </span>
-            <div className="relative">
+            <div className="relative ml-auto md:ml-0">
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
                 className="transition-colors w-8 h-8 rounded-lg flex items-center justify-center"
@@ -576,7 +588,7 @@ const Market = () => {
 
       {/* Chart Section */}
       <div className="rounded-2xl p-6 mb-6" style={{ backgroundColor: colors.surface }}>
-        <div className="flex items-start justify-between mb-4">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
           {/* Current Pair Display */}
           <div>
             <h2 className="text-2xl font-normal" style={{ color: colors.text }}>
@@ -612,7 +624,7 @@ const Market = () => {
         </div>
 
         {/* Timeframe Selector */}
-        <div className="flex items-center gap-2 mb-4">
+        <div className="flex flex-wrap items-center gap-2 mb-4">
           {["30m", "1h", "1D", "1W"].map((tf) => (
             <button
               key={tf}
@@ -639,7 +651,7 @@ const Market = () => {
         </div>
 
         {/* Chart Container */}
-        <div className="w-full h-[400px]">
+        <div className="w-full h-[320px] sm:h-[400px]">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart
               data={chartData}
@@ -830,14 +842,14 @@ const Market = () => {
       </div>
 
       {/* Popular Pairs with Settings */}
-      <div className="flex items-center justify-between gap-3 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
         {/* Left side - 6 pair buttons */}
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3 w-full">
           {popularPairs.map((pair) => (
             <button
               key={pair.symbol}
               onClick={() => setSelectedPair(pair.symbol)}
-              className="px-6 py-3 rounded-xl font-light transition-all"
+              className="px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl font-light transition-all"
               style={{
                 backgroundColor: selectedPair === pair.symbol ? colors.accent : colors.surface,
                 color: selectedPair === pair.symbol ? 'white' : colors.text,
@@ -862,7 +874,7 @@ const Market = () => {
         {/* Right side - Settings button */}
         <button
           onClick={() => setShowSettingsModal(true)}
-          className="p-3 px-5 rounded-xl transition-all flex items-center gap-2"
+          className="w-full sm:w-auto p-3 px-5 rounded-xl transition-all flex items-center justify-center gap-2"
           style={{ backgroundColor: colors.surface, color: colors.text }}
           onMouseEnter={(e) => e.currentTarget.style.backgroundColor = `${colors.accent}20`}
           onMouseLeave={(e) => e.currentTarget.style.backgroundColor = colors.surface}
@@ -957,7 +969,7 @@ const Market = () => {
                 })}
               </div>
 
-              <div className="grid grid-cols-2 gap-3 max-h-80 overflow-y-auto pr-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-80 overflow-y-auto pr-1">
                 {filteredPairs.length === 0 && (
                   <div
                     className="col-span-2 text-sm font-light py-6 text-center rounded-xl"
@@ -1041,17 +1053,18 @@ const Market = () => {
       )}
 
       {/* Price Table */}
-      <div className="rounded-2xl overflow-hidden max-w-4xl my-20 mx-auto" style={{ backgroundColor: colors.surface }}>
+      <div className="rounded-2xl overflow-hidden w-full max-w-4xl my-8 sm:my-20 mx-auto" style={{ backgroundColor: colors.surface }}>
         <div className="px-6 py-4" style={{ borderBottom: `1px solid ${colors.background}` }}>
           <h3 className="text-xl font-normal" style={{ color: colors.text }}>
             Market Overview
           </h3>
         </div>
-        <table className="w-full">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[720px]">
           <thead>
             <tr style={{ borderBottom: `1px solid ${colors.background}`, backgroundColor: colors.background }}>
               <th
-                className="text-left p-5 font-normal text-base cursor-pointer transition-colors"
+                className="text-left p-3 sm:p-5 font-normal text-sm sm:text-base cursor-pointer transition-colors"
                 style={{ color: colors.textSecondary }}
                 onClick={() => handleSort("pair")}
                 onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
@@ -1067,7 +1080,7 @@ const Market = () => {
                 </div>
               </th>
               <th
-                className="text-right p-5 font-normal text-base cursor-pointer transition-colors"
+                className="text-right p-3 sm:p-5 font-normal text-sm sm:text-base cursor-pointer transition-colors"
                 style={{ color: colors.textSecondary }}
                 onClick={() => handleSort("price")}
                 onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
@@ -1083,7 +1096,7 @@ const Market = () => {
                 </div>
               </th>
               <th
-                className="text-right p-5 font-normal text-base cursor-pointer transition-colors"
+                className="text-right p-3 sm:p-5 font-normal text-sm sm:text-base cursor-pointer transition-colors"
                 style={{ color: colors.textSecondary }}
                 onClick={() => handleSort("change")}
                 onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
@@ -1099,7 +1112,7 @@ const Market = () => {
                 </div>
               </th>
               <th
-                className="text-right p-5 font-normal text-base cursor-pointer transition-colors"
+                className="text-right p-3 sm:p-5 font-normal text-sm sm:text-base cursor-pointer transition-colors"
                 style={{ color: colors.textSecondary }}
                 onClick={() => handleSort("volume")}
                 onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
@@ -1137,21 +1150,21 @@ const Market = () => {
                   onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.background}
                   onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                 >
-                  <td className="p-5">
+                  <td className="p-3 sm:p-5">
                     <div className="flex items-center gap-2">
-                      <span className="font-normal text-base" style={{ color: colors.text }}>
+                      <span className="font-normal text-sm sm:text-base" style={{ color: colors.text }}>
                         {item.symbol}
                       </span>
                     </div>
                   </td>
-                  <td className="p-5 text-right">
-                    <span className="font-normal text-base" style={{ color: colors.text }}>
+                  <td className="p-3 sm:p-5 text-right">
+                    <span className="font-normal text-sm sm:text-base" style={{ color: colors.text }}>
                       ${formatPrice(item.price)}
                     </span>
                   </td>
-                  <td className="p-5 text-right">
+                  <td className="p-3 sm:p-5 text-right">
                     <span
-                      className="font-normal text-base"
+                      className="font-normal text-sm sm:text-base"
                       style={{
                         color: isPositive ? colors.accent : colors.error
                       }}
@@ -1160,8 +1173,8 @@ const Market = () => {
                       {change24h}%
                     </span>
                   </td>
-                  <td className="p-5 text-right">
-                    <span className="font-light text-base" style={{ color: colors.textSecondary }}>
+                  <td className="p-3 sm:p-5 text-right">
+                    <span className="font-light text-sm sm:text-base" style={{ color: colors.textSecondary }}>
                       ${parseInt(volume).toLocaleString()}
                     </span>
                   </td>
@@ -1169,7 +1182,8 @@ const Market = () => {
               );
             })}
           </tbody>
-        </table>
+          </table>
+        </div>
       </div>
     </div>
   );

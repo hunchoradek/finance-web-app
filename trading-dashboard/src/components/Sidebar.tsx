@@ -7,13 +7,16 @@ import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
 import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
 import CandlestickChartIcon from "@mui/icons-material/CandlestickChart";
 import SettingsIcon from "@mui/icons-material/Settings";
+import CloseIcon from "@mui/icons-material/Close";
 import { useTheme } from "../contexts/ThemeContext";
 
 interface SidebarProps {
   onLogout?: () => void;
+  isOpen?: boolean;
+  onClose?: () => void;
 }
 
-const Sidebar: React.FC<SidebarProps> = () => {
+const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => {
   const location = useLocation();
   const { darkMode, toggleDarkMode, colors } = useTheme();
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
@@ -27,15 +30,12 @@ const Sidebar: React.FC<SidebarProps> = () => {
     { path: "/settings", icon: <SettingsIcon />, text: "Settings" },
   ];
 
-  return (
-    <aside
-      className="fixed top-0 left-0 w-[20vw] h-screen transition-colors"
-      style={{ backgroundColor: colors.surface }}
-    >
+  const sidebarContent = (
+    <>
       {/* Logo space */}
-      <div className="h-32"></div>
+      <div className="h-20 lg:h-32"></div>
 
-      <nav className="flex flex-col gap-6 px-6">
+      <nav className="flex flex-col gap-4 lg:gap-6 px-4 lg:px-6">
         {menuItems.map((item) => {
           const isActive = location.pathname === item.path;
           const isHovered = hoveredItem === item.path;
@@ -44,9 +44,10 @@ const Sidebar: React.FC<SidebarProps> = () => {
             <Link
               key={item.path}
               to={item.path}
-              className="flex items-center gap-10 py-0 px-8 rounded-3xl text-[25px] font-light w-full border-2 leading-none h-17 transition-all"
+              className="flex items-center justify-center lg:justify-start gap-2 lg:gap-6 py-3 px-3 lg:px-6 rounded-2xl lg:rounded-3xl text-xs md:text-sm lg:text-[25px] font-light w-full border-2 transition-all"
               onMouseEnter={() => setHoveredItem(item.path)}
               onMouseLeave={() => setHoveredItem(null)}
+              onClick={() => onClose?.()}
               style={{
                 color: isActive ? colors.text : (isHovered ? colors.text : colors.textSecondary),
                 backgroundColor: isActive || isHovered ? colors.surfaceLight : 'transparent',
@@ -54,21 +55,21 @@ const Sidebar: React.FC<SidebarProps> = () => {
                 fontWeight: isActive || isHovered ? 'normal' : 'light',
               }}
             >
-              <span className="flex items-center justify-center w-10 h-10 min-w-[2.5rem] text-2xl">
+              <span className="flex items-center justify-center w-8 h-8 lg:w-10 lg:h-10 min-w-[2rem] lg:min-w-[2.5rem] text-xl lg:text-2xl flex-shrink-0">
                 {item.icon}
               </span>
-              <span>{item.text}</span>
+              <span className="text-center line-clamp-2">{item.text}</span>
             </Link>
           );
         })}
         <div 
-          className="flex items-center gap-10 py-0 px-8 rounded-3xl text-[25px] font-light w-full border-2 border-transparent leading-none h-17 mt-8"
+          className="flex items-center justify-center lg:justify-start gap-2 lg:gap-6 py-3 px-3 lg:px-6 rounded-2xl lg:rounded-3xl text-xs md:text-sm lg:text-[25px] font-light w-full border-2 border-transparent mt-6 lg:mt-8"
           style={{ color: colors.text }}
         >
-          <span className="flex items-center justify-center w-10 h-10 min-w-[2.5rem] text-2xl">
+          <span className="flex items-center justify-center w-8 h-8 lg:w-10 lg:h-10 min-w-[2rem] lg:min-w-[2.5rem] text-xl lg:text-2xl flex-shrink-0">
             {darkMode ? "🌙" : "☀️"}
           </span>
-          <span>Dark Mode</span>
+          <span className="text-center">Dark Mode</span>
           <Switch
             checked={darkMode}
             onChange={toggleDarkMode}
@@ -87,7 +88,47 @@ const Sidebar: React.FC<SidebarProps> = () => {
           />
         </div>
       </nav>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      {/* Desktop Sidebar */}
+      <aside
+        className="hidden lg:fixed lg:block top-0 left-0 w-[20vw] h-screen transition-colors"
+        style={{ backgroundColor: colors.surface }}
+      >
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile Sidebar Overlay */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+          onClick={onClose}
+        />
+      )}
+
+      {/* Mobile Sidebar Panel */}
+      <aside
+        className={`fixed top-0 left-0 h-screen w-80 transition-transform duration-300 z-50 lg:hidden overflow-y-auto ${
+          isOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+        style={{ backgroundColor: colors.surface }}
+      >
+        <div className="flex items-center justify-between p-4 border-b sticky top-0 z-10" style={{ backgroundColor: colors.surface, borderColor: colors.border }}>
+          <h1 className="text-xl font-light" style={{ color: colors.text }}>Menu</h1>
+          <button
+            onClick={onClose}
+            className="p-2 rounded-lg transition-colors flex-shrink-0"
+            style={{ backgroundColor: colors.hover, color: colors.text }}
+          >
+            <CloseIcon />
+          </button>
+        </div>
+        {sidebarContent}
+      </aside>
+    </>
   );
 };
 

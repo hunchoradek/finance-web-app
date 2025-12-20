@@ -253,8 +253,9 @@ const Login = () => {
 
   return (
     <div
-      className="h-screen w-screen flex items-center justify-center"
+      className="min-h-screen min-h-[100dvh] w-full flex items-start sm:items-center justify-center p-4 overflow-y-auto"
       style={{
+        minHeight: "100vh",
         backgroundColor: colors.background,
         backgroundImage: darkMode
           ? `radial-gradient(1200px at 20% 20%, ${colors.accent}20, transparent), radial-gradient(900px at 80% 10%, ${colors.textSecondary}15, transparent)`
@@ -262,7 +263,7 @@ const Login = () => {
       }}
     >
       <div
-        className="w-full max-w-5xl max-h-[90vh] grid grid-cols-1 lg:grid-cols-2 overflow-hidden rounded-3xl shadow-2xl"
+        className="w-full max-w-5xl max-h-none lg:max-h-[90vh] grid grid-cols-1 lg:grid-cols-2 overflow-hidden rounded-3xl shadow-2xl"
         style={{ backgroundColor: colors.surface, border: `1px solid ${colors.border}` }}
       >
         {/* Left hero panel */}
@@ -287,7 +288,7 @@ const Login = () => {
         </div>
 
         {/* Right form panel */}
-        <div className="p-10 flex flex-col justify-center">
+        <div className="p-6 sm:p-10 flex flex-col justify-center">
           <div className="flex items-center justify-between mb-10 gap-3">
             <div>
               <p className="text-sm" style={{ color: colors.textSecondary }}>Welcome</p>
