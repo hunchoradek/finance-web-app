@@ -21,10 +21,19 @@ class UserSerializer(serializers.ModelSerializer):
         return user
 
 class AvatarSerializer(serializers.ModelSerializer):
+    # expose a URL-safe path for the frontend to load (e.g. "/media/...")
+    picture_url = serializers.SerializerMethodField(read_only=True)
+
     class Meta(object):
         model = Avatar
-        fields = ['user', 'picture']
-        read_only_fields = ['user']
+        fields = ['user', 'picture', 'picture_url']
+        read_only_fields = ['user', 'picture_url']
+
+    def get_picture_url(self, obj):
+        try:
+            return obj.picture.url
+        except Exception:
+            return None
 
     def create(self, validated_data):
         return Avatar.objects.create(**validated_data)
