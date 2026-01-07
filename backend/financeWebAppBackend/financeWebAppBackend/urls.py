@@ -26,6 +26,8 @@ urlpatterns = [
     path('api-keys/', include('apiKeys.urls')),
     path('binance-market-data/', include('binanceMarketData.urls')),
     path('binance-order/', include('binanceSpotOrder.urls')),
+    path('ibkr-market-data/', include('ibkrMarketData.urls')),
+    path('ibkr-order/', include('ibkrSpotOrder.urls'))
 ]
 
 if settings.DEBUG:

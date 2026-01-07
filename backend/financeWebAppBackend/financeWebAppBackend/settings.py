@@ -53,6 +53,8 @@ INSTALLED_APPS = [
     'apiKeys',
     'binanceMarketData',
     'binanceSpotOrder',
+    'ibkrMarketData',
+    'ibkrSpotOrder'
 ]
 
 MIDDLEWARE = [

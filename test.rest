@@ -115,3 +115,103 @@ Authorization: Token 2b2027d1b236ce81667c4867fbfd3e2a1618e02c
 { "symbol": "BTCUSDT", "side": "BUY", "quantity": 0.001, "price": 90000 }
 
 ### Limit order
+
+###
+
+### IBKR
+
+GET http://127.0.0.1:8000/ibkr-market-data/paper
+Content-Type: application/json Authorization: token xxx
+Authorization: Token 12c3e10a237736006e8a7f98f1d1dbb425be3bde
+
+{}
+
+### Get account data
+
+GET http://127.0.0.1:8000/ibkr-market-data/paper/id
+Content-Type: application/json Authorization: token xxx
+Authorization: Token 12c3e10a237736006e8a7f98f1d1dbb425be3bde
+
+{}
+
+### Get account id
+
+GET http://127.0.0.1:8000/ibkr-market-data/paper/asset-ballance
+Content-Type: application/json Authorization: token xxx
+Authorization: Token 12c3e10a237736006e8a7f98f1d1dbb425be3bde
+
+{}
+
+### Asset ballance
+
+GET http://127.0.0.1:8000/ibkr-market-data/current-price/?conids=265598
+Content-Type: application/json Authorization: token xxx
+Authorization: Token 12c3e10a237736006e8a7f98f1d1dbb425be3bde
+
+{}
+
+### Snapshot - for Apple
+
+GET http://127.0.0.1:8000/ibkr-market-data/klines/?conid=265598&period=1w&bar=1h&startTime=20251020-12:00:00
+Content-Type: application/json Authorization: token xxx
+Authorization: Token 12c3e10a237736006e8a7f98f1d1dbb425be3bde
+
+{}
+
+### Historical data - for Apple
+
+GET http://127.0.0.1:8000/ibkr-order/contract/?symbols=AAPL
+Content-Type: application/json Authorization: token xxx
+Authorization: Token 12c3e10a237736006e8a7f98f1d1dbb425be3bde
+
+{}
+
+### Searching contracts by symbol
+
+GET http://127.0.0.1:8000/ibkr-order/contract/details/?conids=265598
+Content-Type: application/json Authorization: token xxx
+Authorization: Token 12c3e10a237736006e8a7f98f1d1dbb425be3bde
+
+{}
+
+### Contract details by conid
+
+GET http://127.0.0.1:8000/ibkr-order/all-conids/?exchange=WSE
+Content-Type: application/json Authorization: token xxx
+Authorization: Token 12c3e10a237736006e8a7f98f1d1dbb425be3bde
+
+{}
+
+### Contract details by conid
+
+GET http://127.0.0.1:8000/ibkr-order/all-orders/
+Content-Type: application/json Authorization: token xxx
+Authorization: Token 12c3e10a237736006e8a7f98f1d1dbb425be3bde
+
+{}
+
+### All orders
+
+POST http://127.0.0.1:8000/ibkr-order/paper/market/
+Content-Type: application/json
+Authorization: Token 12c3e10a237736006e8a7f98f1d1dbb425be3bde
+
+{ "conid": 265598, "side": "BUY", "quantity": 5 }
+
+### Market order
+
+POST http://127.0.0.1:8000/ibkr-order/paper/limit/
+Content-Type: application/json
+Authorization: Token 12c3e10a237736006e8a7f98f1d1dbb425be3bde
+
+{ "conid": 265598, "price": 200, "side": "BUY", "quantity": 5 }
+
+### Market order
+
+DELETE http://127.0.0.1:8000/ibkr-order/paper/cancel-order/?order_id=96619626
+Content-Type: application/json
+Authorization: Token 12c3e10a237736006e8a7f98f1d1dbb425be3bde
+
+{}
+
+### Market order
